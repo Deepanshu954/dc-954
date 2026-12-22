@@ -6,19 +6,15 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
     "test": "node --test tests/*.test.ts",
     "test:browser": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/saira": "5.3.1",
     "@fontsource/b612-mono": "5.3.1",
-    "@upstash/ratelimit": "2.2.4",
-    "@upstash/redis": "1.41.1",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "resend": "6.50.1"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

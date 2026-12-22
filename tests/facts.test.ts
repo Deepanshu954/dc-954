@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { inflateSync } from 'node:zlib';
 
-import { benchmarks, certificates, education, links, mysticIndia, person, problemSolving, sentinel, tinyscale } from '../content/facts.ts';
+import { benchmarks, certificates, education, links, mysticIndia, person, problemSolving, sentinel, site, tinyscale } from '../content/facts.ts';
 
 const root = join(import.meta.dirname, '..');
 const spec = readFileSync(join(root, 'SPEC.md'), 'utf8');
@@ -25,9 +26,9 @@ test('the paragraphs are used exactly as the owner wrote them in SPEC.md', () =>
 });
 
 test('names, numbers, certificates and links are the ones in SPEC.md', () => {
-  const about = [person.name, person.nameInHindi, person.handleStory, person.available, education.place, education.years, education.grade];
+  const about = [person.name, person.nameInHindi, person.handleStory, person.email, person.available, education.place, education.years, education.grade];
   const numbers = [problemSolving.solved, ...problemSolving.ratings.map(({ rating }) => rating)];
-  const addresses = [...Object.values(links), tinyscale.live, tinyscale.code, tinyscale.health, sentinel.code, mysticIndia.live, mysticIndia.code];
+  const addresses = [...Object.values(links), site.address, tinyscale.live, tinyscale.code, tinyscale.health, sentinel.code, mysticIndia.live, mysticIndia.code];
 
   for (const fact of [...about, ...numbers, ...certificates, ...addresses]) {
     const written = fact.replace('https://', '').toLowerCase();
@@ -68,7 +69,7 @@ test('facts are written in content/facts.ts and nowhere else', () => {
 });
 
 test('no email address is written in the code, except one published on purpose in facts.ts', () => {
-  const allowed = [person.email, 'name@example.com', 'onboarding@resend.dev'];
+  const allowed = [person.email];
 
   for (const file of sourceFiles('app', 'ui', 'board', 'content')) {
     const found = readFileSync(join(root, file), 'utf8').match(/[\w.+-]+@[\w-]+\.[a-z]{2,}/gi) ?? [];
@@ -77,4 +78,26 @@ test('no email address is written in the code, except one published on purpose i
       assert.ok(allowed.includes(address), `${file} holds an email address`);
     }
   }
+});
+
+/** The text of a PDF's pages. Its parts are packed, and its letters are often spaced out one by one, like (12)-3(34). */
+function textOf(pdf: Buffer) {
+  const parts = [...pdf.toString('latin1').matchAll(/stream\r?\n(.*?)endstream/gs)].map(([, packed]) => {
+    try {
+      return inflateSync(Buffer.from(packed!, 'latin1')).toString('latin1');
+    } catch {
+      return '';
+    }
+  });
+
+  return parts.filter((part) => part.includes(' Tf ')).join('\n').replace(/\)-?[\d.]+\(/g, '');
+}
+
+test('the résumé gives away no phone number', () => {
+  const pdf = readFileSync(join(root, 'public', person.resume));
+  const text = textOf(pdf);
+
+  assert.match(text, /Chauhan/, "the résumé's text can't be read, so check it by hand");
+  assert.doesNotMatch(text, /\+\d{2}[ -]?\d{4}|\d{10}/);
+  assert.doesNotMatch(pdf.toString('latin1'), /tel:/);
 });

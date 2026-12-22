@@ -74,11 +74,7 @@
   transition: --reach 1.8s cubic-bezier(0.3, 0, 0.3, 1);
 }
 
-.section:has([data-status='sending']) .lit {
-  --reach: 26%;
-}
-
-.section:has([data-status='sent']) .lit {
+.section:has([data-status='opened']) .lit {
   --reach: 126%;
 }
 
@@ -102,8 +98,8 @@
   content: '';
 }
 
-.section:has([data-status='sent']) .view i,
-.section:has([data-status='sent']) .view i::after {
+.section:has([data-status='opened']) .view i,
+.section:has([data-status='opened']) .view i::after {
   animation: transmit 1.6s cubic-bezier(0.2, 0.6, 0.3, 1);
 }
 

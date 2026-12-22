@@ -1,5 +1,4 @@
 // The only place facts live. Every value comes from SPEC.md, section 2.
-// A value that isn't known yet is null, and the page leaves it out.
 
 export const person = {
   name: 'Deepanshu Chauhan',
@@ -11,10 +10,9 @@ export const person = {
   about:
     "I enjoy solving problems and understanding how things work. I've solved more than 700 DSA problems, and that gave me a simple approach: start with a solution that works, find what makes it slow, and then improve it. I follow the same approach when building software.",
 
-  // Add these two when they're ready, and the page shows them by itself.
-  // The résumé is a path to a PDF in the public folder, such as '/resume.pdf'.
-  email: null as string | null,
-  resume: null as string | null,
+  email: 'deepanshu95488@gmail.com',
+  /** A PDF in the public folder. Take the phone number out of a new one before it goes in. */
+  resume: '/Deepanshu-Chauhan-Resume.pdf',
 };
 
 export const links = {
@@ -24,6 +22,8 @@ export const links = {
 };
 
 export const site = {
+  /** Where the site is online. Links shared in chat apps get their picture from here. */
+  address: 'https://deepanshu954.onrender.com',
   title: 'Deepanshu Chauhan, backend engineer',
   description:
     'Backend engineer working in Java, Spring Boot and distributed systems. See TinyScale, a URL shortener that kept answering while its parts were switched off one by one.',

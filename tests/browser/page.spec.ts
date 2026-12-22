@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { failures, person, timeline, tinyscale } from '../../content/facts.ts';
+import { failures, person, site, timeline, tinyscale } from '../../content/facts.ts';
 
 // TinyScale's own server is never called from a test. This answers in its place.
 test.beforeEach(async ({ context }) => {
@@ -138,7 +138,7 @@ test.describe('without JavaScript', () => {
     await page.getByRole('radio', { name: 'Redis' }).check();
     await expect(page.getByText(failures[1].text)).toBeVisible();
 
-    await expect(page.getByRole('button', { name: 'Send message' })).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Open in your mail app' })).toBeHidden();
     await expect(page.getByText('The form needs JavaScript')).toBeVisible();
     await expect(page.locator('#contact').getByRole('link', { name: 'LinkedIn' })).toBeVisible();
   });
@@ -190,11 +190,9 @@ test('a keyboard reaches every link and control in reading order, with a ring ar
     }
   }
 
-  const links = ['GitHub', 'LinkedIn', 'LeetCode', ...(person.resume ? ['Résumé'] : [])];
-  expect(names.slice(0, links.length + 1)).toEqual([...links, 'Send a message']);
+  expect(names.slice(0, 5)).toEqual(['GitHub', 'LinkedIn', 'LeetCode', 'Résumé', 'Send a message']);
   expect(names).toContain('Nothing');
-  expect(names).toContain('Send message');
-  expect(names).not.toContain('Leave this empty');
+  expect(names).toContain('Open in your mail app');
 });
 
 test('an address with no page says so and leads back', async ({ page }) => {
@@ -213,6 +211,7 @@ test('a shared link shows a picture with the name, and every icon loads', async 
   expect(await shared('og:title')).toContain(person.name);
   expect(await shared('og:image:alt')).toContain(person.name);
   expect([await shared('og:image:width'), await shared('og:image:height')]).toEqual(['1200', '630']);
+  expect(await shared('og:image')).toContain(`${site.address}/`);
 
   // Some chat apps leave out a picture larger than 300 KB.
   const picture = await request.get(new URL((await shared('og:image'))!).pathname);

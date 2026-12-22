@@ -64,7 +64,7 @@ function LoadTests() {
         </table>
 
         <p>
-          {benchmarks.conditions} <a href={`${tinyscale.code}/blob/main/${benchmarks.report}`}>Read the full report</a>
+          {benchmarks.conditions} <a href={`${tinyscale.code}/blob/HEAD/${benchmarks.report}`}>Read the full report</a>
         </p>
       </div>
     </div>

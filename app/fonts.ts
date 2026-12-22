@@ -8,7 +8,7 @@ export const saira = localFont({
   variable: '--font-saira',
 });
 
-// B612 Mono is for status codes and labels printed on parts. It was drawn for aircraft cockpit screens.
+// B612 Mono is for the status code on the 404 page. It was drawn for aircraft cockpit screens.
 export const b612 = localFont({
   src: '../node_modules/@fontsource/b612-mono/files/b612-mono-latin-400-normal.woff2',
   weight: '400',

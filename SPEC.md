@@ -28,8 +28,11 @@ Read this whole file before you change anything.
 | Certificates | AWS Cloud Practitioner, Operating Systems (Google), Linux System Programming, Algorithmic Toolbox |
 | Hackathons | Smart India Hackathon 2024, team member (cutting carbon emissions from coal mining). Smart India Hackathon 2025, team leader (Sentinel) |
 | Links | github.com/Deepanshu954, linkedin.com/in/deepanshu954, leetcode.com/u/Deepanshu954 |
+| Email | deepanshu95488@gmail.com, the one on my résumé |
+| Résumé | My general one, not one written for a single company. `public/Deepanshu-Chauhan-Resume.pdf` is a copy without my phone number |
+| This site | deepanshu954.onrender.com |
 
-I'll give you my email address and résumé. Until then, leave them out. Don't use an address you find in my repositories. Never publish my phone number, date of birth, enrolment number or home address.
+Never publish my phone number, date of birth, enrolment number or home address.
 
 **About me, in my own words. Use as written:**
 
@@ -96,7 +99,7 @@ One page at `/`, rendered on the server. A recruiter should understand me in 30 
 
 **The idea.** Light means load. The board is cool and dim on standby, and gold and ember where something is happening.
 
-Everything that moves has a cause, and then it stops. The board lights up and my name settles into its full width when the page opens. A redirect runs along its route when a part is switched off. The antenna sends, and the board behind it comes on, when a message goes out.
+Everything that moves has a cause, and then it stops. The board lights up and my name settles into its full width when the page opens. A redirect runs along its route when a part is switched off. The antenna sends, and the board behind it comes on, when a message leaves for the visitor's mail app.
 
 ### Colour
 
@@ -143,12 +146,15 @@ All of them come from the finished board in `assets`. `board/camera/README.md` s
 
 ## 6. Sending a message
 
-- Fields: name, email, message. One button: "Send message".
-- Server route: check the input, a hidden trap field and a minimum time of three seconds; allow three messages an hour from one IP address; send with Resend and set reply-to to the visitor. Keep keys in environment variables. Never log the message. `.env.example` lists the settings.
-- **Sent:** two rings leave the antenna and the board lights up. Text: "Message sent. It's in my inbox."
-- **Failed:** keep everything they typed. Text: "The email service didn't answer. Your message is still here. Try again, or send it from your own email." The second option opens their mail app with the message filled in. Until my email address is on the page, it leads to LinkedIn instead.
-- Each answer shows its real status code: 201, 400, 429 or 502.
-- My email address, LinkedIn and GitHub are always visible beside the form.
+The form writes an email, and the visitor sends it from their own address. So the site needs no mail server, no key and no limit against abuse, and my reply goes straight back to them.
+
+- Fields: name and message. The main button says "Open in your mail app". Beside it, for people without one, "Write it in Gmail" opens a new tab. Both have the message filled in.
+- After a click, two rings leave the antenna and the board lights up. Text: "Your mail app should open with the message in it. Press send there. If nothing opens, use Gmail." The page can't know whether the app opened, so it doesn't claim that.
+- Mistakes are explained next to the field, and what they typed always stays.
+- A mail link holds about 2,000 characters. For a longer message, the form says how much has to go.
+- My email address, LinkedIn, GitHub and résumé are always visible beside the form.
+
+The first version sent messages from a server. It's in the history at commit `f0a6f8b`, but it needs an account with an email service.
 
 ## 7. Engineering
 
@@ -159,18 +165,17 @@ All of them come from the finished board in `assets`. `board/camera/README.md` s
 | next | 16.5.3 |
 | react, react-dom | 19.3.1 |
 | typescript | 7.1.2 |
-| resend | 6.50.1 |
-| @upstash/redis, @upstash/ratelimit | 1.41.1, 2.2.4 |
 | @fontsource-variable/saira, @fontsource/b612-mono | 5.3.1 |
 | @playwright/test, for the browser tests | 1.63.0 |
 
 **Folders.**
 
 ```
-app/            the page, the 404 page, icons, /api/contact
+app/            the page, the 404 page and the icons
 content/        facts.ts, the only place facts live
 ui/             the sections, each with its own styles beside it
 board/          the pictures, the labels on them, the TinyScale drawing, and the camera
+public/         the résumé
 tests/          facts, form and drawing; browser/ holds the tests in a real browser
 assets/         the finished 3D the pictures were taken from
 reference/      look targets, the board's layout and the demo
@@ -180,7 +185,9 @@ Nothing in `assets`, `reference` or `board/camera` is loaded by the site.
 
 **Speed.** The words are plain HTML and appear before any picture. First text visible: under 1.5 seconds on a laptop, under 2.5 seconds on a phone on 4G.
 
-**Privacy.** No tracking cookies. The site stores no message. For the hourly limit, Upstash gets only a scrambled form of an IP address.
+**Hosting.** `npm run build` turns the whole site into plain files in `out/`. Render serves them for free as the static site `deepanshu954`, built from `main`. Plain files are always ready, while a free server would fall asleep between visitors.
+
+**Privacy.** No tracking cookies. The site has no server of its own, so it stores nothing about a visitor.
 
 **Sharing.** Title: "Deepanshu Chauhan, backend engineer". The preview picture is the header.
 
@@ -201,18 +208,15 @@ Avoid all of these:
 
 The page leaves these out until I supply them:
 
-- My email address, for `person.email` in `content/facts.ts`.
-- My résumé as a PDF, for the `public` folder and `person.resume`.
 - Where I used C++ and Docker. The page lists them without a use.
 - Mystic India's count. Its data says 37 states and territories, but India has 28 states and 8 union territories, so the page doesn't mention a number.
-- This site's own address.
 
 ## 10. Done means
 
 - A first-time visitor can say who I am and what I do within 10 seconds.
 - Every fact is readable without JavaScript, and the page prints on one A4 sheet.
 - It works on a laptop, an Android phone and an iPhone.
-- Three real messages reached my inbox, one of them sent from a phone.
+- Three real messages written with the form reached my inbox, one of them from a phone.
 - Keyboard only and reduced motion have each been tested.
 - Nothing in section 8 is on the site.
 - Every ready-made file has a line in `assets/CREDITS.md` with its maker and its licence.

@@ -6,15 +6,22 @@ Paste one at a time into a Claude Code session on this repository. Check the res
 
 ```
 Here is what section 9 of SPEC.md is waiting for:
-- Email address for the page: ...
-- Résumé: attached as a PDF
 - Where I used C++: ...
 - Where I used Docker: ...
 
 Add what I've filled in, and leave out the rest. Update section 2 and section 9 of SPEC.md first, then content/facts.ts.
-Check that nothing in the PDF gives away my phone number, date of birth, enrolment number or home address before you add it.
 
 Run every test, show me screenshots at 390 and 1440 wide, and open a pull request.
+```
+
+## Change the résumé
+
+```
+My new résumé is attached as a PDF. Put it on the site in place of the old one.
+
+First take out my phone number, date of birth, enrolment number and home address: the text itself, any link, and older copies inside the file. Prove that they're gone, and show me the page.
+
+Run every test and open a pull request.
 ```
 
 ## Add or change a project
@@ -34,7 +41,7 @@ Go through section 10 of SPEC.md line by line. For each line, test it, show the 
 
 Then check section 2 against the site: list every number and claim a visitor can see, with where it came from.
 
-Fix what failed and run the list again. Finish with the exact steps to put the site live, including the environment variables I need to set myself.
+Fix what failed and run the list again.
 ```
 
 ## When something looks weak

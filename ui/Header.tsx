@@ -16,7 +16,7 @@ export function Header() {
           <li><a href={links.github}>GitHub</a></li>
           <li><a href={links.linkedin}>LinkedIn</a></li>
           <li><a href={links.leetcode}>LeetCode</a></li>
-          {person.resume && <li><a href={person.resume}>Résumé</a></li>}
+          <li><a href={person.resume}>Résumé</a></li>
         </ul>
       </div>
 
@@ -26,7 +26,7 @@ export function Header() {
 
       {/* Only on paper, where a link can't be clicked. */}
       <ul className={styles.addresses}>
-        {[person.email, ...Object.values(links)].map((address) => address && <li key={address}>{address.replace('https://', '')}</li>)}
+        {[person.email, ...Object.values(links)].map((address) => <li key={address}>{address.replace('https://', '')}</li>)}
       </ul>
 
       <div className={styles.intro}>

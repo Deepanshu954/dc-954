@@ -2,6 +2,8 @@
 
 My portfolio: one page, styled like the data sheet of a circuit board. Built with Next.js, and nothing 3D runs on it.
 
+**Online at [deepanshu954.onrender.com](https://deepanshu954.onrender.com)**
+
 ![The first screen: my name in wide letters over a dark circuit board with lit gold roads](app/opengraph-image.jpg)
 
 ## Run it
@@ -20,13 +22,13 @@ Then open http://localhost:3000.
 
 ## Check it
 
-These test the facts, the contact form's rules and the drawing:
+These test the facts, the email the contact form writes, and the drawing:
 
 ```bash
 npm test
 ```
 
-These open the finished build in a real browser. They never send a real email. The first time, get the browser with `npx playwright install chromium`.
+These open the finished build in a real browser. The first time, get the browser with `npx playwright install chromium`.
 
 ```bash
 npm run build && npm run test:browser
@@ -34,16 +36,22 @@ npm run build && npm run test:browser
 
 ## Put it online
 
-1. Import this repository at [vercel.com/new](https://vercel.com/new). Vercel recognises Next.js by itself.
-2. Under Settings, Environment Variables, add the settings from `.env.example`. The form needs `RESEND_API_KEY` and `CONTACT_TO`.
-3. Deploy again, so the new settings are used. Then send yourself a message from the live page.
+The build turns the whole site into plain files in `out/`, so any host that serves files will do. It's a free static site on [Render](https://dashboard.render.com), built from `main`:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm ci --include=dev && npm run build` |
+| Publish directory | `out` |
+
+It needs no keys and no other settings. If the address ever changes, change `site.address` in `content/facts.ts` too.
 
 ## What's in here
 
 | Item | What it is |
 | --- | --- |
 | `content/facts.ts` | Every fact on the page. Change one here and in section 2 of `SPEC.md`: a test compares the two |
-| `app/`, `ui/` | The page, its sections, and the code behind the contact form |
+| `app/`, `ui/` | The page and its sections |
+| `public/` | My résumé |
 | `board/` | The pictures of the board, the drawing of TinyScale, and the camera that took the pictures |
 | `tests/` | The tests |
 | `SPEC.md` | What the site is and the rules it follows |

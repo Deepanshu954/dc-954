@@ -45,35 +45,25 @@
   color: var(--gold);
 }
 
-.trap {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
 }
 
-.form button[aria-disabled='true'] {
-  cursor: progress;
+.ways a:last-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
 }
 
 .status {
-  display: flex;
-  gap: 12px;
   min-height: 3.2em;
 }
 
-/* The answer's real status code, in the typeface used for codes. */
-.code {
-  color: var(--gold);
-  font: 1em/1.6 var(--mono);
-}
-
-[data-status='sent'] .code {
-  color: var(--ember);
-}
-
-/* The form sends with JavaScript, so without it only the other ways to reach me are shown. */
+/* The form fills in its links with JavaScript, so without it only the other ways to reach me are shown. */
 @media (scripting: none) {
   .form {
     display: none;
