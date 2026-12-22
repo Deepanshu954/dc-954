@@ -1,6 +1,6 @@
 # The ready-made 3D
 
-Copy this folder to `public/assets` in the site. `reference/demo` shows how to load every file.
+The site loads none of these files. It shows still pictures of this board, taken with the camera in `board/camera`. `reference/demo` shows how to load every file.
 
 | File | What it holds |
 | --- | --- |

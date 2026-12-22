@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { benchmarks, mysticIndia, person, sentinel, tinyscale } from '../content/facts.ts';
+import { benchmarks, certificates, education, links, mysticIndia, person, problemSolving, sentinel, tinyscale } from '../content/facts.ts';
 
 const root = join(import.meta.dirname, '..');
 const spec = readFileSync(join(root, 'SPEC.md'), 'utf8');
@@ -18,9 +18,20 @@ function sourceFiles(...folders: string[]) {
   );
 }
 
-test('the paragraphs in his own words are used exactly as written in SPEC.md', () => {
+test('the paragraphs are used exactly as the owner wrote them in SPEC.md', () => {
   for (const text of [person.about, person.role, tinyscale.text, sentinel.text, mysticIndia.text]) {
     assert.ok(spec.includes(text), `not in SPEC.md: "${text.slice(0, 60)}..."`);
+  }
+});
+
+test('names, numbers, certificates and links are the ones in SPEC.md', () => {
+  const about = [person.name, person.nameInHindi, person.handleStory, person.available, education.place, education.years, education.grade];
+  const numbers = [problemSolving.solved, ...problemSolving.ratings.map(({ rating }) => rating)];
+  const addresses = [...Object.values(links), tinyscale.live, tinyscale.code, tinyscale.health, sentinel.code, mysticIndia.live, mysticIndia.code];
+
+  for (const fact of [...about, ...numbers, ...certificates, ...addresses]) {
+    const written = fact.replace('https://', '').toLowerCase();
+    assert.ok(spec.toLowerCase().includes(written), `not in SPEC.md: "${fact}"`);
   }
 });
 
