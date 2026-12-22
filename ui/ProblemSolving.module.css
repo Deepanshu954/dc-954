@@ -67,9 +67,23 @@
   }
 
   .numbers {
-    grid-template-columns: repeat(3, auto);
-    gap: 40px;
+    grid-template-columns: repeat(2, auto);
+    gap: 20px 40px;
     justify-content: start;
+  }
+
+  .numbers div:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1300px) {
+  .numbers {
+    grid-template-columns: repeat(3, auto);
+  }
+
+  .numbers div:first-child {
+    grid-column: auto;
   }
 }
 

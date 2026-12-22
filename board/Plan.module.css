@@ -1,27 +1,23 @@
-.roads path {
+.roads {
   fill: none;
   stroke-linejoin: round;
 }
 
-/* Short gold marks outside each edge, like the rows of holes along a real board's roads. */
-.roads .vias {
-  stroke: var(--gold);
-  stroke-dasharray: 3 9;
+/* Small gold holes run along both sides of a road, as they do on the real board. */
+.holes {
+  fill: none;
+  stroke-linecap: round;
 }
 
-.roads .board {
-  stroke: var(--plate);
-}
-
-.roads .edge {
+.edge {
   stroke: var(--gold);
 }
 
-.roads .surface {
+.surface {
   stroke: #020a0d;
 }
 
-.roads .trace {
+.trace {
   stroke: var(--trace);
 }
 
@@ -35,7 +31,7 @@
 
 .click {
   stroke: var(--ice);
-  stroke-dasharray: 5 9;
+  stroke-linecap: round;
 }
 
 /* A bright pulse runs along the route three times, then the route simply stays lit. */
@@ -61,8 +57,6 @@
 .pins {
   fill: none;
   stroke: #8c999d;
-  stroke-width: 12;
-  stroke-dasharray: 5 6;
 }
 
 .chip text,

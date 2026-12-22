@@ -1,5 +1,6 @@
+/* The picture starts dark, so it needs less room above it. */
 .section {
-  margin-top: var(--between);
+  margin-top: calc(var(--between) / 2);
 }
 
 .picture {

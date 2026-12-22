@@ -48,6 +48,18 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
   });
 }
 
+test('the board at the end of the page reaches both sides of the screen', async ({ page }) => {
+  await page.goto('/');
+
+  for (const width of [320, 640, 768, 999, 1000, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const { left, right } = await page.locator('#contact img').first().evaluate((picture) => picture.getBoundingClientRect().toJSON());
+
+    expect(left, `left side at ${width} pixels wide`).toBeLessThanOrEqual(0.5);
+    expect(right, `right side at ${width} pixels wide`).toBeGreaterThanOrEqual(width - 0.5);
+  }
+});
+
 test('it prints on one A4 page, with the pictures left out', async ({ page }) => {
   await page.goto('/');
 

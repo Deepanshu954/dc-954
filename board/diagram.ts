@@ -6,6 +6,7 @@ import type { failures } from '../content/facts.ts';
 type Scenario = (typeof failures)[number]['id'];
 type PartId = 'visitor' | 'gateway' | 'app1' | 'app2' | 'redis' | 'database1' | 'database2' | 'copy1' | 'copy2' | 'kafka' | 'clicks';
 type Point = [x: number, y: number];
+type Stretch = [start: Point, end: Point];
 
 /** The middle of a part, and its size. */
 export type Part = { label: string; x: number; y: number; w: number; h: number };
@@ -21,7 +22,7 @@ export type Drawing = {
 };
 
 const store = { w: 176, h: 74 };
-const small = { w: 78, h: 60 };
+const small = { w: 74, h: 60 };
 
 export const drawings: Record<'wide' | 'tall', Drawing> = {
   wide: {
@@ -49,7 +50,7 @@ export const drawings: Record<'wide' | 'tall', Drawing> = {
     width: 360,
     height: 566,
     road: 14,
-    corner: 16,
+    corner: 14,
     flows: 'down',
     parts: {
       visitor: { label: 'Visitor', x: 180, y: 36, w: 104, h: 40 },
@@ -111,9 +112,9 @@ function pointsBetween({ parts, flows }: Drawing, from: PartId, to: PartId): Poi
   return [[a.x, start], [a.x, turn], [b.x, turn], [b.x, end]];
 }
 
-/** Turns points into a path with every corner cut at 45 degrees, the way circuit-board traces turn. */
-export function roadPath(points: Point[], corner: number): string {
-  const steps = points.flatMap((point, i): Point[] => {
+/** Cuts every corner at 45 degrees, the way circuit-board traces turn. */
+function cutCorners(points: Point[], corner: number): Point[] {
+  return points.flatMap((point, i): Point[] => {
     const [before, after] = [points[i - 1], points[i + 1]];
     if (!before || !after) return [point];
 
@@ -126,32 +127,147 @@ export function roadPath(points: Point[], corner: number): string {
       return [point[0] + (x - point[0]) * share, point[1] + (y - point[1]) * share];
     });
   });
+}
 
-  return `M${steps.map((step) => step.join(' ')).join('L')}`;
+const toPath = (points: Point[]) => `M${points.map((point) => point.join(' ')).join('L')}`;
+
+export const roadPath = (points: Point[], corner: number): string => toPath(cutCorners(points, corner));
+
+const allConnections = (drawing: Drawing) => connections.map(([from, to]) => pointsBetween(drawing, from, to));
+
+/** Which of x and y runs along the way a redirect travels, and which runs beside it. */
+const axes = ({ flows }: Drawing) => (flows === 'across' ? ([0, 1] as const) : ([1, 0] as const));
+
+/** Every road, plus the short straight pieces that close the gaps where roads meet. */
+function roadsOf(drawing: Drawing): Point[][] {
+  const { corner } = drawing;
+  const [along, beside] = axes(drawing);
+  const roads = allConnections(drawing);
+
+  // Roads that turn on the same line share it. There they are one main road, and the others join it from the side.
+  const turning = roads.filter(([, first, second]) => first![beside] !== second![beside]);
+  const sharing = Map.groupBy(turning, ([, first]) => first![along]);
+
+  const pieces = [...sharing].flatMap(([line, group]) => {
+    const onTheLine = group
+      .flatMap((road) => cutCorners(road, corner))
+      .filter((point) => point[along] === line)
+      .sort((a, b) => a[beside] - b[beside]);
+    const [start, end] = [onTheLine[0]!, onTheLine.at(-1)!];
+
+    // Where a side road joins, its two cut corners leave a small island. Running it straight on covers that.
+    const sideRoads = group
+      .flatMap(([from, first, second, to]) => [[from!, first!], [to!, second!]])
+      .filter(([, joint]) => joint![beside] > start[beside] && joint![beside] < end[beside]);
+
+    return [[start, end], ...sideRoads];
+  });
+
+  return [...roads.map((road) => cutCorners(road, corner)), ...pieces];
 }
 
 /** Every road in one path, so they join cleanly where they meet. */
-export function allRoads(drawing: Drawing): string {
-  const roads = connections.map(([from, to]) => pointsBetween(drawing, from, to));
-
-  // Where a side road joins the middle of a main road, its two cut corners leave a small island.
-  // A short straight piece covers it.
-  const [line, along] = drawing.flows === 'across' ? [0, 1] : [1, 0];
-  const turns = roads.flatMap((road) => road.slice(1, -1));
-
-  const joinsInTheMiddle = (turn: Point) => {
-    const onTheSameRoad = turns.filter((other) => other[line] === turn[line]).map((other) => other[along]!);
-    return turn[along]! > Math.min(...onTheSameRoad) && turn[along]! < Math.max(...onTheSameRoad);
-  };
-
-  const pieces = roads
-    .flatMap(([start, first, second, end]) => [[start!, first!], [end!, second!]])
-    .filter(([, turn]) => joinsInTheMiddle(turn!));
-
-  return [...roads, ...pieces].map((road) => roadPath(road, drawing.corner)).join('');
-}
+export const allRoads = (drawing: Drawing): string => roadsOf(drawing).map(toPath).join('');
 
 export function routePath(drawing: Drawing, stops: PartId[]): string {
   const points = stops.slice(1).flatMap((part, i) => pointsBetween(drawing, stops[i]!, part));
   return points.length > 0 ? roadPath(points, drawing.corner) : '';
+}
+
+const stretchesOf = (roads: Point[][]) => roads.flatMap((points) => points.slice(1).map((to, i): Stretch => [points[i]!, to]));
+
+function distanceTo(stretches: Stretch[], [x, y]: Point): number {
+  const distances = stretches.map(([[startX, startY], [endX, endY]]) => {
+    const [stepX, stepY] = [endX - startX, endY - startY];
+
+    // How much of the way along the stretch its nearest point is.
+    const share = ((x - startX) * stepX + (y - startY) * stepY) / (stepX ** 2 + stepY ** 2);
+    const nearest = Math.min(Math.max(share, 0), 1);
+
+    return Math.hypot(x - startX - stepX * nearest, y - startY - stepY * nearest);
+  });
+
+  return Math.min(...distances);
+}
+
+/** How far a point is from the middle of the nearest road. */
+export const distanceToRoads = (drawing: Drawing, point: Point): number => distanceTo(stretchesOf(roadsOf(drawing)), point);
+
+/** Where the small gold holes go: along both sides of the roads, clear of other roads and of the parts. */
+export function holesBeside(drawing: Drawing): Point[] {
+  const { width, height, road, parts } = drawing;
+  const [fromTheMiddle, apart] = [road * 0.8, road * 0.46];
+  const [along] = axes(drawing);
+
+  const roads = roadsOf(drawing);
+  const stretches = stretchesOf(roads);
+  const halfway = [...new Set(allConnections(drawing).map(([, turn]) => turn![along]))];
+
+  const besideStretch = ([[startX, startY], [endX, endY]]: Stretch): Point[] => {
+    const length = Math.hypot(endX - startX, endY - startY);
+    const [x, y] = [(endX - startX) / length, (endY - startY) / length];
+
+    // Count from halfway between two parts, or from the middle of the drawing. That way both sides match,
+    // and roads that share a stretch agree. A cut corner belongs to one road, so it counts from its own middle.
+    const middle: Point = [(startX + endX) / 2, (startY + endY) / 2];
+    if (x === 0 || y === 0) {
+      const nearest = halfway.reduce((a, b) => (Math.abs(b - middle[along]) < Math.abs(a - middle[along]) ? b : a));
+      [middle[0], middle[1]] = along === 0 ? [nearest, height / 2] : [width / 2, nearest];
+    }
+
+    const toTheMiddle = (middle[0] - startX) * x + (middle[1] - startY) * y;
+    const first = ((toTheMiddle % apart) + apart) % apart;
+
+    return Array.from({ length: Math.floor((length - first) / apart) + 1 }, (_, i) => first + i * apart).flatMap((way) =>
+      [fromTheMiddle, -fromTheMiddle].map((side): Point => [startX + x * way - y * side, startY + y * way + x * side]),
+    );
+  };
+
+  // One more hole on the outside of every bend, where the straight rows leave a gap.
+  const outsideBends = roads.flatMap((points) =>
+    points.slice(1, -1).map(([x, y], i): Point => {
+      const [before, after] = [points[i]!, points[i + 2]!].map((next) => {
+        const length = Math.hypot(x - next[0], y - next[1]);
+        return [(x - next[0]) / length, (y - next[1]) / length] as const;
+      });
+      const [outX, outY] = [before![0] + after![0], before![1] + after![1]];
+      const reach = fromTheMiddle / Math.hypot(outX, outY);
+
+      return [x + outX * reach, y + outY * reach];
+    }),
+  );
+
+  const isStraight = ([start, end]: Stretch) => start[0] === end[0] || start[1] === end[1];
+  const candidates = [
+    ...stretches.filter(isStraight).flatMap(besideStretch),
+    ...stretches.filter((stretch) => !isStraight(stretch)).flatMap(besideStretch),
+    ...outsideBends,
+  ];
+
+  const holes: Point[] = [];
+
+  for (const hole of candidates) {
+    const clearOfParts = Object.values(parts).every(
+      ({ x, y, w, h }) => Math.abs(hole[0] - x) > w / 2 + road * 0.15 || Math.abs(hole[1] - y) > h / 2 + road * 0.15,
+    );
+    const clearOfHoles = holes.every(([x, y]) => Math.hypot(hole[0] - x, hole[1] - y) > apart * 0.7);
+    const clearOfRoads = distanceTo(stretches, hole) > fromTheMiddle - 0.01;
+
+    if (clearOfParts && clearOfHoles && clearOfRoads) holes.push(hole);
+  }
+
+  return holes;
+}
+
+const [pin, gap] = [5, 6];
+
+/** How far the pins stick out of a part. */
+export const pinDepth = (road: number): number => road * 0.23;
+
+/** A row of pins along one side of a part: as many whole ones as fit, around the middle. */
+export function pinRow(middle: number, side: number): { from: number; to: number; dash: [pin: number, gap: number] } {
+  const pins = Math.floor((side - 22 + gap) / (pin + gap));
+  const half = (pins * (pin + gap) - gap) / 2;
+
+  return { from: middle - half, to: middle + half, dash: [pin, gap] };
 }

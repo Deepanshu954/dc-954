@@ -1,10 +1,13 @@
 .section {
+  /* On a phone the picture is wider than the screen; from a small tablet on, exactly as wide. */
+  --scene: max(400px, 100vw * 1446 / 2240);
+
   position: relative;
   isolation: isolate;
   display: grid;
   gap: 40px;
   margin-top: var(--between);
-  padding: 0 var(--edge) 400px;
+  padding: 0 var(--edge) var(--scene);
 }
 
 .ways {
@@ -37,7 +40,7 @@
   position: absolute;
   inset: auto 0 0;
   z-index: -1;
-  height: 400px;
+  height: var(--scene);
 }
 
 /* On a phone the left half of the picture is out of view, so that the antenna stays large. */
