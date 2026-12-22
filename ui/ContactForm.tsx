@@ -1,10 +1,11 @@
 'use client';
 
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type FormEvent, type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
 import type { Outcome } from '../app/api/contact/answer.ts';
 import { checkMessage, type Message, type Problems, SHORTEST_TIME } from '../app/api/contact/check-message.ts';
 import styles from './ContactForm.module.css';
+import { emailLink } from './email-link.ts';
 
 type Status = 'empty' | 'sending' | 'offline' | Outcome['outcome'];
 
@@ -52,7 +53,17 @@ export function ContactForm({ email, linkedin }: { email: string | null; linkedi
     if (answer.outcome === 'sent') form.reset();
   }
 
-  const ownWay = email ? <>send it from <a href={`mailto:${email}`}>your own email</a></> : <a href={linkedin}>message me on LinkedIn</a>;
+  // Filled in at the last moment, because they may have changed the message after it failed.
+  function fillInEmail({ currentTarget: link }: MouseEvent<HTMLAnchorElement>) {
+    const fields = new FormData(link.closest('form')!);
+    link.href = emailLink(email!, { name: String(fields.get('name')), message: String(fields.get('message')) });
+  }
+
+  const ownWay = email ? (
+    <>send it from <a href={`mailto:${email}`} onClick={fillInEmail}>your own email</a></>
+  ) : (
+    <a href={linkedin}>message me on LinkedIn</a>
+  );
 
   // Each answer from the server, with its status code, in words that say what to do next.
   const lines: Partial<Record<Status, { code?: number; text: ReactNode }>> = {

@@ -153,3 +153,9 @@ export const education = {
 };
 
 export const certificates = ['AWS Cloud Practitioner', 'Operating Systems (Google)', 'Linux System Programming', 'Algorithmic Toolbox'];
+
+// The board pictures show changed parts from this library, and its licence asks for the credit in the footer.
+export const pictureCredit = {
+  library: 'https://github.com/KiCad/kicad-packages3D',
+  licence: 'https://creativecommons.org/licenses/by-sa/4.0/',
+};

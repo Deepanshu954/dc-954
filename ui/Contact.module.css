@@ -17,6 +17,14 @@
   margin-top: 20px;
 }
 
+.ways li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 20px;
+}
+
 .ways a {
   display: inline-flex;
   align-items: center;

@@ -13,7 +13,7 @@ export async function deliver(message: Delivery) {
   if (!key || !to) throw new DeliveryProblem('RESEND_API_KEY or CONTACT_TO is not set');
 
   // Resend's own test address works at once, but only delivers to the Resend account's own inbox.
-  const from = process.env.CONTACT_FROM ?? 'onboarding@resend.dev';
+  const from = process.env.CONTACT_FROM || 'onboarding@resend.dev';
 
   const sending = new Resend(key).emails.send(
     {

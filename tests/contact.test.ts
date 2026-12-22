@@ -5,7 +5,9 @@ import { afterEach, mock, test } from 'node:test';
 
 import { createAnswer, type Delivery } from '../app/api/contact/answer.ts';
 import { checkMessage } from '../app/api/contact/check-message.ts';
-import { createMemoryLimiter } from '../app/api/contact/limit.ts';
+import { deliver } from '../app/api/contact/deliver.ts';
+import { createLimiter, createMemoryLimiter } from '../app/api/contact/limit.ts';
+import { emailLink } from '../ui/email-link.ts';
 
 const good = { name: 'Asha Rao', email: 'asha@example.com', message: 'We have a backend role open in June.' };
 
@@ -207,4 +209,63 @@ test('the limit resets an hour after the first message', async () => {
 
   now += 60_000;
   assert.equal(await limiter.take('a'), true);
+});
+
+// ---------- when the form can't send ----------
+
+test("the visitor's own mail app opens with the message in it, whatever characters it has", () => {
+  const message = 'Q&A at 5? 100% yes + coffee #1\nनमस्ते';
+  const link = new URL(emailLink('name@example.com', { name: 'Asha & co', message }));
+
+  assert.equal(link.protocol + link.pathname, 'mailto:name@example.com');
+  assert.doesNotMatch(link.search, /\+/, 'mail apps show a plus sign instead of a space');
+
+  const parts = Object.fromEntries(link.search.slice(1).split('&').map((part) => part.split('=').map(decodeURIComponent)));
+  assert.deepEqual(parts, { subject: 'Message from Asha & co', body: message.replace('\n', '\r\n') });
+});
+
+// ---------- settings ----------
+
+// Vercel lets you save a setting with nothing in it. That has to mean the same as no setting at all.
+
+/** Runs with these settings, and catches every request before it leaves this computer. */
+async function withSettings(settings: Record<string, string>, reply: Response, run: () => Promise<unknown>) {
+  const before = { ...process.env };
+  const requests: { address: string; body: string }[] = [];
+
+  mock.method(globalThis, 'fetch', async (address: string | URL, options?: RequestInit) => {
+    requests.push({ address: String(address), body: String(options?.body) });
+    return reply.clone();
+  });
+  Object.assign(process.env, settings);
+
+  try {
+    await run();
+  } finally {
+    process.env = before;
+  }
+
+  return requests;
+}
+
+test('with an empty sender setting, messages still come from the test address', async () => {
+  const settings = { RESEND_API_KEY: 'stand-in', CONTACT_TO: 'name@example.com', CONTACT_FROM: '' };
+  const [request] = await withSettings(settings, Response.json({ id: 'email-1' }), () => deliver(good));
+
+  assert.equal(JSON.parse(request?.body ?? '{}').from, 'DC-954 <onboarding@resend.dev>');
+});
+
+test('with empty Upstash settings, the ones from the Vercel Marketplace are used', async () => {
+  const settings = {
+    UPSTASH_REDIS_REST_URL: '',
+    UPSTASH_REDIS_REST_TOKEN: '',
+    KV_REST_API_URL: 'https://count.example.com',
+    KV_REST_API_TOKEN: 'stand-in',
+  };
+  const refused = Response.json({ error: 'stand-in' }, { status: 400 });
+  const requests = await withSettings(settings, refused, async () => {
+    assert.equal(await createLimiter().take('a'), true, 'a message still goes out when the count fails');
+  });
+
+  assert.match(requests[0]?.address ?? 'no request', /^https:\/\/count\.example\.com/);
 });

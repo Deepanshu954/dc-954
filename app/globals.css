@@ -15,6 +15,9 @@
   --text: var(--font-saira), system-ui, sans-serif;
   --mono: var(--font-b612), ui-monospace, monospace;
 
+  /* Labels are a little smaller than the text around them, and never smaller than 16 pixels. On paper they may be. */
+  --label: max(16px, 0.9em);
+
   /* Every section starts on this same left edge. Past 1920px the page stops growing. */
   --edge: max(clamp(20px, 5vw, 72px), (100vw - 1776px) / 2);
   --between: clamp(104px, 13vw, 208px);
@@ -251,12 +254,26 @@ a:hover {
   min-height: 44px;
   padding: 0;
   border: 0;
-  color: inherit;
+  color: var(--muted);
   background: none;
-  font: 600 1em var(--text);
+  font: 400 1em var(--text);
   text-decoration: underline 2px var(--gold);
   text-underline-offset: 5px;
   cursor: pointer;
+}
+
+.quiet:hover {
+  color: var(--gold);
+}
+
+/* Read out by screen readers, never seen. */
+.only-heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .links {
@@ -287,6 +304,7 @@ a:hover {
     --silk: #000;
     --muted: #444;
     --trace: #bbb;
+    --label: 0.9em;
     --edge: 0px;
     --between: 0;
   }

@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 
 import { expect, type Page, test } from '@playwright/test';
 
-import { tinyscale } from '../../content/facts.ts';
+import { person, tinyscale } from '../../content/facts.ts';
 
 // Each test counts as its own visitor, so they don't use up each other's three messages an hour.
 test.use({ extraHTTPHeaders: async ({}, use) => use({ 'x-forwarded-for': randomUUID() }) });
@@ -17,6 +17,9 @@ test.beforeEach(async ({ context, page }) => {
 const message = (page: Page) => page.getByRole('textbox', { name: 'Message' });
 const send = (page: Page) => page.getByRole('button', { name: 'Send message' }).click();
 const answer = (page: Page) => page.locator('#contact form').getByRole('status');
+
+/** What the form offers when it can't send: the visitor's own email once facts.ts has an address, and LinkedIn until then. */
+const otherWay = (page: Page) => answer(page).getByRole('link', { name: person.email ? 'your own email' : 'message me on LinkedIn' });
 
 async function fillIn(page: Page, text: string) {
   await page.getByLabel('Your name').fill('Asha Rao');
@@ -68,7 +71,7 @@ test('when the email service is down, the message is still there and can be sent
 
   await expect(answer(page)).toContainText("502 The email service didn't answer. Your message is still here.");
   await expect(message(page)).toHaveValue('Please break the email service.');
-  await expect(answer(page).getByRole('link', { name: 'message me on LinkedIn' })).toBeVisible();
+  await expect(otherWay(page)).toBeVisible();
 
   await message(page).fill(`Working again? ${randomUUID()}`);
   await send(page);
@@ -92,5 +95,28 @@ test('the fourth message in an hour is refused, with another way to get in touch
     if (i <= 3) await expect(message(page)).toHaveValue('');
   }
 
-  await expect(answer(page).getByRole('link', { name: 'message me on LinkedIn' })).toBeVisible();
+  await expect(otherWay(page)).toBeVisible();
 });
+
+if (person.email) {
+  test("the visitor's own mail app gets the message as it is in the form now", async ({ page }) => {
+    await fillIn(page, 'Please break the email service.');
+    await send(page);
+    await expect(otherWay(page)).toBeVisible();
+
+    // Stay on the page: a test has no mail app to open.
+    await otherWay(page).evaluate((link) => link.addEventListener('click', (event) => event.preventDefault()));
+    await message(page).fill('Shorter now.');
+    await otherWay(page).click();
+
+    await expect(otherWay(page)).toHaveAttribute('href', `mailto:${person.email}?subject=Message%20from%20Asha%20Rao&body=Shorter%20now.`);
+  });
+
+  test('the email address can be copied', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.getByRole('button', { name: 'Copy email' }).click();
+
+    await expect(page.getByRole('button', { name: 'Email copied' })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(person.email);
+  });
+}
