@@ -1,0 +1,96 @@
+.roads path {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+/* Short gold marks outside each edge, like the rows of holes along a real board's roads. */
+.roads .vias {
+  stroke: var(--gold);
+  stroke-dasharray: 3 9;
+}
+
+.roads .board {
+  stroke: var(--plate);
+}
+
+.roads .edge {
+  stroke: var(--gold);
+}
+
+.roads .surface {
+  stroke: #020a0d;
+}
+
+.roads .trace {
+  stroke: var(--trace);
+}
+
+.redirect,
+.click,
+.pulse {
+  fill: none;
+  stroke: var(--ember);
+  stroke-linejoin: round;
+}
+
+.click {
+  stroke: var(--ice);
+  stroke-dasharray: 5 9;
+}
+
+/* A bright pulse runs along the route three times, then the route simply stays lit. */
+.pulse {
+  stroke: #ffd9b8;
+  stroke-dasharray: 9 200;
+  stroke-dashoffset: 9;
+  animation: run 1.5s 0.2s cubic-bezier(0.4, 0, 0.6, 1) 3;
+}
+
+@keyframes run {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.body {
+  fill: #0c1417;
+  stroke: #33464c;
+  stroke-width: 1.5;
+}
+
+.pins {
+  fill: none;
+  stroke: #8c999d;
+  stroke-width: 12;
+  stroke-dasharray: 5 6;
+}
+
+.chip text,
+.contact text {
+  fill: var(--silk);
+  font-weight: 700;
+  font-stretch: 112%;
+  text-anchor: middle;
+}
+
+.large {
+  font-size: 19px;
+}
+
+.small {
+  font-size: 14px;
+}
+
+/* The visitor comes in through a gold contact at the edge of the board. */
+.contact .body {
+  fill: var(--gold);
+  stroke: none;
+}
+
+.contact .pins {
+  display: none;
+}
+
+.contact text {
+  fill: var(--void);
+}
