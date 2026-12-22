@@ -1,0 +1,154 @@
+.section {
+  /* On a phone the picture is wider than the screen; from a small tablet on, exactly as wide. */
+  --scene: max(400px, 100vw * 1446 / 2240);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 40px;
+  margin-top: var(--between);
+  padding: 0 var(--edge) var(--scene);
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+  margin-top: 20px;
+}
+
+.ways li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 20px;
+}
+
+.ways a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* Shown in place of the form when JavaScript is off. */
+.noForm {
+  display: none;
+}
+
+@media (scripting: none) {
+  .noForm {
+    display: block;
+  }
+}
+
+/* The last thing on the page stands on the footer. */
+.scene {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: var(--scene);
+}
+
+/* On a phone the left half of the picture is out of view, so that the antenna stays large. */
+.view {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  aspect-ratio: 2240 / 1446;
+}
+
+.view img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.lit {
+  --reach: 0%;
+
+  mask-image: radial-gradient(circle at 82.8% 7.7%, #000 calc(var(--reach) - 24%), transparent var(--reach));
+  transition: --reach 1.8s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+.section:has([data-status='opened']) .lit {
+  --reach: 126%;
+}
+
+/* Two rings leave the tip once the message is on its way. */
+.view i,
+.view i::after {
+  position: absolute;
+  top: 7.7%;
+  left: 82.8%;
+  width: 24px;
+  height: 24px;
+  margin: -12px;
+  border: 2px solid var(--ember);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.view i::after {
+  top: 50%;
+  left: 50%;
+  content: '';
+}
+
+.section:has([data-status='opened']) .view i,
+.section:has([data-status='opened']) .view i::after {
+  animation: transmit 1.6s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+@keyframes transmit {
+  from {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(7);
+  }
+}
+
+@media (min-width: 1000px) {
+  .section {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
+    align-content: start;
+    gap: 48px;
+    min-height: min(64.5vw, 1273px);
+    /* The answer under the form has to stand above the tallest parts of the board. */
+    padding-bottom: min(33.5vw, 660px);
+  }
+
+  .ways {
+    display: grid;
+    justify-items: start;
+  }
+
+  /* The whole width of the screen, up to the size where the picture runs out of detail. */
+  .scene {
+    left: 50%;
+    width: min(100vw, 1973px);
+    height: auto;
+    aspect-ratio: 2240 / 1446;
+    transform: translateX(-50%);
+  }
+}
+
+@media (min-width: 1973px) {
+  .scene {
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+}
+
+/* The addresses are at the top of the printed page. */
+@media print {
+  .section {
+    display: none;
+  }
+}

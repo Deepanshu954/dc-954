@@ -1,27 +1,64 @@
 # DC-954
 
-The plan, prompts and finished 3D for my portfolio website.
+My portfolio: one page, styled like the data sheet of a circuit board. Built with Next.js, and nothing 3D runs on it.
 
-**See it first.** In this folder, run:
+**Online at [deepanshu954.onrender.com](https://deepanshu954.onrender.com)**
 
-```
-cd reference/demo
+![The first screen: my name in wide letters over a dark circuit board with lit gold roads](app/opengraph-image.jpg)
+
+## Run it
+
+You need Node 22.18 or newer.
+
+```bash
 npm install
-npm start
 ```
 
-Open http://localhost:8000 and drive around the board. Add `?lite` to the address to see the phone version.
+```bash
+npm run dev
+```
 
-**Then build.**
+Then open http://localhost:3000.
 
-1. Start a Claude Code session on this repository.
-2. Paste Prompt 0 from `PROMPTS.md`. Read the answer before you go on.
-3. Paste the next prompt only after you've checked the last result on a laptop and a phone.
+## Check it
+
+These test the facts, the email the contact form writes, and the drawing:
+
+```bash
+npm test
+```
+
+These open the finished build in a real browser. The first time, get the browser with `npx playwright install chromium`.
+
+```bash
+npm run build && npm run test:browser
+```
+
+## Put it online
+
+The build turns the whole site into plain files in `out/`, so any host that serves files will do. It's a free static site on [Render](https://dashboard.render.com), built from `main`:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm ci --include=dev && npm run build` |
+| Publish directory | `out` |
+
+It needs no keys and no other settings. If the address ever changes, change `site.address` in `content/facts.ts` too.
+
+## What's in here
 
 | Item | What it is |
 | --- | --- |
-| `SPEC.md` | The master prompt: concept, look, film, world, sound, contact form, budgets |
-| `PROMPTS.md` | The prompts to paste, one for each phase |
+| `content/facts.ts` | Every fact on the page. Change one here and in section 2 of `SPEC.md`: a test compares the two |
+| `app/`, `ui/` | The page and its sections |
+| `public/` | My résumé |
+| `board/` | The pictures of the board, the drawing of TinyScale, and the camera that took the pictures |
+| `tests/` | The tests |
+| `SPEC.md` | What the site is and the rules it follows |
+| `PROMPTS.md` | Prompts to paste into Claude Code for the next changes |
 | `CLAUDE.md` | Short rules Claude Code reads at the start of every session |
-| `assets/` | The finished 3D: car, city, board artwork, baked light, credits |
-| `reference/` | The three look-target pictures, the layout file and the working demo |
+| `assets/`, `reference/` | The finished 3D board and a demo of it. The site doesn't load them, but its pictures were taken from them |
+
+## Licence of the pictures
+
+The board contains changed parts from the [KiCad libraries](https://github.com/KiCad/kicad-packages3D), so the pictures of it are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `assets/CREDITS.md` lists every ready-made piece and its licence.

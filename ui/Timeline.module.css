@@ -1,0 +1,188 @@
+.section {
+  margin-top: var(--between);
+  padding: 0 var(--edge);
+}
+
+/* The heading stands in the dark corner of the picture. */
+.section h2 {
+  position: relative;
+  z-index: 1;
+}
+
+/* From one side of the screen to the other. */
+.slots {
+  margin: -20px calc(-1 * var(--edge)) 0;
+  mask-image: linear-gradient(#000 78%, transparent);
+}
+
+.slots img {
+  width: 100%;
+}
+
+/* On small screens the years hang on one gold trace, with a contact at each of them. */
+.years li {
+  position: relative;
+  padding: 0 0 36px 28px;
+  border-left: 1.5px solid var(--gold);
+}
+
+.years li::before {
+  position: absolute;
+  top: 0.6em;
+  left: -0.75px;
+  width: 11px;
+  height: 11px;
+  margin: 0 -5.5px;
+  border: 3px solid var(--gold);
+  border-radius: 50%;
+  background: var(--void);
+  content: '';
+}
+
+.years li:last-child {
+  padding-bottom: 0;
+  border-color: transparent;
+}
+
+.years time {
+  display: block;
+  width: fit-content;
+  font-size: clamp(34px, 2.9vw, 50px);
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 1;
+}
+
+.years p {
+  margin-top: 10px;
+}
+
+.papers {
+  display: grid;
+  gap: 48px;
+  margin-top: clamp(64px, 7vw, 120px);
+}
+
+.papers h3 {
+  margin-bottom: 12px;
+}
+
+@media (min-width: 760px) {
+  .slots {
+    margin-top: -56px;
+  }
+
+  .papers {
+    grid-template-columns: 2fr 3fr;
+    gap: 0;
+  }
+}
+
+/* On wide screens each year stands under its slot. The slots are at 5, 23, 41, 59 and 77 percent of
+   the picture, which is where these five columns begin, and their feet are 17 percent above its end. */
+@media (min-width: 1000px) {
+  /* The picture reaches past the columns by a twentieth of its own width on each side. */
+  .slots {
+    margin-inline: calc(-5% / 0.9);
+  }
+
+  .years {
+    --from-foot-to-end: 9.95%;
+
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin-top: calc(-1 * var(--from-foot-to-end));
+  }
+
+  .years li {
+    padding: 0 24px 0 0;
+    border: 0;
+  }
+
+  .years li::before {
+    top: 0;
+    left: 0.75px;
+    margin: -5.5px;
+  }
+
+  /* One line down from the slot and along under the year. A column is a fifth of the page. */
+  .years time {
+    padding: calc(5 * var(--from-foot-to-end) + 24px) 6px 8px 14px;
+    border: solid var(--gold);
+    border-width: 0 0 1.5px 1.5px;
+  }
+
+  .years li:last-child time {
+    border-style: dashed;
+  }
+
+  .years p {
+    padding: 4px 0 0 14px;
+  }
+}
+
+/* Past this width the picture no longer reaches the sides of the screen, so its own sides fade. */
+@media (min-width: 1973px) {
+  .slots {
+    mask-image: linear-gradient(#000 78%, transparent), linear-gradient(90deg, transparent, #000 4%, #000 90%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+@media print {
+  .section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3pt 9mm;
+  }
+
+  .section h2 {
+    grid-column: 1 / -1;
+  }
+
+  .slots {
+    display: none;
+  }
+
+  .years {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2pt;
+    margin: 0;
+  }
+
+  .years li {
+    display: grid;
+    grid-template-columns: 3em 1fr;
+    padding: 0;
+    border: 0;
+  }
+
+  .years li::before {
+    display: none;
+  }
+
+  .years time {
+    padding: 0;
+    border: 0;
+    font-size: inherit;
+    font-weight: 700;
+    font-stretch: 100%;
+    line-height: inherit;
+  }
+
+  .years p {
+    margin: 0;
+    padding: 0;
+  }
+
+  .papers {
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm;
+    margin: 0;
+  }
+
+  .papers h3 {
+    margin: 0;
+  }
+}

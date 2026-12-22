@@ -1,0 +1,142 @@
+/* The picture starts dark, so it needs less room above it. */
+.section {
+  margin-top: calc(var(--between) / 2);
+}
+
+.picture {
+  width: 100%;
+  min-height: 320px;
+  object-fit: cover;
+  mask-image: linear-gradient(transparent, #000 14%, #000 66%, transparent 97%);
+}
+
+.content {
+  padding: 0 var(--edge);
+}
+
+/* The biggest heading after the name. It stands in the fading foot of the picture. */
+.title {
+  position: relative;
+  margin-top: -0.62em;
+  font-size: clamp(56px, 11vw, 208px);
+  line-height: 0.95;
+}
+
+.about {
+  margin-top: clamp(24px, 2.4vw, 44px);
+}
+
+.kind {
+  font-size: 1.2em;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.text {
+  margin-bottom: 16px;
+  font-size: 1.14em;
+}
+
+.status {
+  color: var(--ice);
+}
+
+.status:empty {
+  display: none;
+}
+
+.tests {
+  margin-top: clamp(64px, 7vw, 120px);
+}
+
+.tests table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tests thead th {
+  padding: 0 0 8px;
+  color: var(--muted);
+  font-size: var(--label);
+  font-weight: 400;
+  text-align: left;
+}
+
+.tests tbody {
+  border-top: 1px solid var(--trace);
+}
+
+.tests tbody th {
+  padding: 20px 24px 0 0;
+  font-size: clamp(19px, 2vw, 34px);
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.tests tbody th ~ td {
+  padding: 20px 0 0;
+  font-size: clamp(26px, 4.4vw, 76px);
+  font-weight: 800;
+  font-stretch: 125%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.tests th + td + td,
+.tests th + th + th {
+  text-align: right;
+}
+
+.tests td[colspan] {
+  padding: 6px 0 24px;
+  color: var(--muted);
+}
+
+.tests table + p {
+  color: var(--muted);
+}
+
+@media print {
+  .title {
+    margin: 0;
+    font-size: 17pt;
+  }
+
+  .about,
+  .tests {
+    display: block;
+    margin-top: 5pt;
+  }
+
+  .kind {
+    font-size: 9.5pt;
+  }
+
+  .text {
+    margin: 2pt 0;
+    font-size: inherit;
+  }
+
+  /* The report can't be opened from paper. The address of the code is printed above it. */
+  .status,
+  .tests h3,
+  .tests p a {
+    display: none;
+  }
+
+  .tests tbody th,
+  .tests tbody th ~ td {
+    padding-top: 3pt;
+    font-size: 10pt;
+  }
+
+  .tests td[colspan] {
+    padding: 0 0 3pt;
+  }
+
+  .tests thead th {
+    padding-bottom: 2pt;
+  }
+}

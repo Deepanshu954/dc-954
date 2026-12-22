@@ -1,0 +1,71 @@
+.form {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--trace);
+  border-radius: 0;
+  color: var(--silk);
+  background: #001c23;
+  font: inherit;
+}
+
+.field textarea {
+  display: block;
+  min-height: 160px;
+  resize: vertical;
+}
+
+.field input:hover,
+.field textarea:hover {
+  border-color: var(--muted);
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--gold);
+}
+
+.field p {
+  color: var(--gold);
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
+}
+
+.ways a:last-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.status {
+  min-height: 3.2em;
+}
+
+/* The form fills in its links with JavaScript, so without it only the other ways to reach me are shown. */
+@media (scripting: none) {
+  .form {
+    display: none;
+  }
+}

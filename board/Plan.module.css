@@ -1,0 +1,101 @@
+.roads {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+/* Small gold holes run along both sides of a road, as they do on the real board. */
+.holes {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.edge {
+  stroke: var(--gold);
+}
+
+.surface {
+  stroke: #020a0d;
+}
+
+.trace {
+  stroke: var(--trace);
+}
+
+.redirect,
+.click,
+.pulse {
+  fill: none;
+  stroke: var(--ember);
+  stroke-linejoin: round;
+}
+
+.click {
+  stroke: var(--ice);
+  stroke-linecap: round;
+}
+
+/* A bright pulse runs along the route three times, then the route simply stays lit. */
+.pulse {
+  stroke: #ffd9b8;
+  stroke-dasharray: 9 200;
+  stroke-dashoffset: 9;
+  animation: run 1.5s 0.2s cubic-bezier(0.4, 0, 0.6, 1) 3;
+}
+
+@keyframes run {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.body {
+  fill: #0c1417;
+  stroke: #33464c;
+  stroke-width: 1.5;
+}
+
+.pins {
+  fill: none;
+  stroke: #8c999d;
+}
+
+.chip text,
+.contact text {
+  fill: var(--silk);
+  font-weight: 700;
+  font-stretch: 112%;
+  text-anchor: middle;
+}
+
+/* These sizes shrink with the drawing. On screens from 360 pixels wide, a label is at least 16 pixels. */
+.chip .large,
+.contact .large {
+  font-size: 24px;
+}
+
+.chip .small,
+.contact .small {
+  font-size: 18px;
+  font-stretch: 78%;
+}
+
+@media (min-width: 1200px) {
+  .chip .large,
+  .contact .large {
+    font-size: 20px;
+  }
+}
+
+/* The visitor comes in through a gold contact at the edge of the board. */
+.contact .body {
+  fill: var(--gold);
+  stroke: none;
+}
+
+.contact .pins {
+  display: none;
+}
+
+.contact text {
+  fill: var(--void);
+}
