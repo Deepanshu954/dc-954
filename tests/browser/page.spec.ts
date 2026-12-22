@@ -31,7 +31,9 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
 
-    // The page clips its sides, so ask each piece of text and each control where it really is.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+    // Whatever sticks out is cut off, so ask each piece of text and each control where it really is.
     const outside = await page.evaluate(() =>
       [...document.querySelectorAll('h1, h2, h3, p, a, dt, dd, td, th, input, textarea, button, label')]
         .filter((element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest('[aria-hidden]'))
@@ -53,7 +55,7 @@ test('it prints on one A4 page, with the pictures left out', async ({ page }) =>
   expect(pdf.toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(1);
 
   await page.emulateMedia({ media: 'print' });
-  for (const { year, text } of timeline) await expect(page.getByText(`${year}. ${text}`)).toBeVisible();
+  for (const { year, text } of timeline) await expect(page.getByText(`${year}${text}`)).toBeVisible();
   await expect(page.getByText(tinyscale.text)).toBeVisible();
   await expect(page.getByText('github.com/Deepanshu954', { exact: true })).toBeVisible();
   await expect(page.locator('img').first()).toBeHidden();

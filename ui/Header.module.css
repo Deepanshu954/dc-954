@@ -92,12 +92,6 @@
   animation: light-up 2.2s 0.25s cubic-bezier(0.3, 0, 0.3, 1) both;
 }
 
-@property --reach {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 126%;
-}
-
 @keyframes light-up {
   from {
     --reach: 0%;

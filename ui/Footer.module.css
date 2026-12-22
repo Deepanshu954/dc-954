@@ -1,7 +1,6 @@
 .footer {
   display: grid;
   gap: 40px;
-  margin-top: clamp(72px, 8vw, 128px);
   padding: 48px var(--edge) 64px;
   background: #001c23;
 }

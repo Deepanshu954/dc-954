@@ -1,8 +1,10 @@
 .section {
+  position: relative;
+  isolation: isolate;
   display: grid;
   gap: 40px;
   margin-top: var(--between);
-  padding: 0 var(--edge);
+  padding: 0 var(--edge) 400px;
 }
 
 .ways {
@@ -30,35 +32,51 @@
   }
 }
 
-.antenna {
-  position: relative;
-  justify-self: center;
-  width: min(100%, 240px);
-  mask-image: linear-gradient(#000 80%, transparent 99%), linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
-  mask-composite: intersect;
+/* The last thing on the page stands on the footer. */
+.scene {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 400px;
 }
 
-.antenna .lit {
+/* On a phone the left half of the picture is out of view, so that the antenna stays large. */
+.view {
   position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.5s;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  aspect-ratio: 2240 / 1446;
+}
+
+.view img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.lit {
+  --reach: 0%;
+
+  mask-image: radial-gradient(circle at 82.8% 7.7%, #000 calc(var(--reach) - 24%), transparent var(--reach));
+  transition: --reach 1.8s cubic-bezier(0.3, 0, 0.3, 1);
 }
 
 .section:has([data-status='sending']) .lit {
-  opacity: 0.45;
+  --reach: 26%;
 }
 
 .section:has([data-status='sent']) .lit {
-  opacity: 1;
+  --reach: 126%;
 }
 
 /* Two rings leave the tip once the message is on its way. */
-.antenna i,
-.antenna i::after {
+.view i,
+.view i::after {
   position: absolute;
-  top: 3%;
-  left: 60%;
+  top: 7.7%;
+  left: 82.8%;
   width: 24px;
   height: 24px;
   margin: -12px;
@@ -67,14 +85,14 @@
   opacity: 0;
 }
 
-.antenna i::after {
-  content: '';
+.view i::after {
   top: 50%;
   left: 50%;
+  content: '';
 }
 
-.section:has([data-status='sent']) .antenna i,
-.section:has([data-status='sent']) .antenna i::after {
+.section:has([data-status='sent']) .view i,
+.section:has([data-status='sent']) .view i::after {
   animation: transmit 1.6s cubic-bezier(0.2, 0.6, 0.3, 1);
 }
 
@@ -93,7 +111,11 @@
 @media (min-width: 1000px) {
   .section {
     grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
+    align-content: start;
     gap: 48px;
+    min-height: min(64.5vw, 1273px);
+    /* The answer under the form has to stand above the tallest parts of the board. */
+    padding-bottom: min(33.5vw, 660px);
   }
 
   .ways {
@@ -101,16 +123,19 @@
     justify-items: start;
   }
 
-  .message {
-    position: relative;
-    z-index: 1;
+  /* The whole width of the screen, up to the size where the picture runs out of detail. */
+  .scene {
+    left: 50%;
+    width: min(100vw, 1973px);
+    height: auto;
+    aspect-ratio: 2240 / 1446;
+    transform: translateX(-50%);
   }
+}
 
-  /* Wider than its column. The dark edge of the picture disappears behind the form. */
-  .antenna {
-    align-self: start;
-    width: 140%;
-    margin: -9vw -20% 0;
+@media (min-width: 1973px) {
+  .scene {
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   }
 }
 

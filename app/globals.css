@@ -35,7 +35,6 @@ html {
 
 body {
   margin: 0;
-  overflow-x: clip;
   color: var(--silk);
   background: var(--void);
   font: 400 clamp(17px, 14px + 0.28vw, 20px) / 1.6 var(--text);
@@ -56,6 +55,11 @@ fieldset,
 blockquote {
   margin: 0;
   padding: 0;
+}
+
+/* A few pictures reach past the sides of the screen. (On body, clip would only hide the scrollbar.) */
+main {
+  overflow-x: clip;
 }
 
 ul,
@@ -112,6 +116,13 @@ a {
 
 a:hover {
   color: var(--gold);
+}
+
+/* How far the light has spread over a picture of the board. Declared here so that it can be animated. */
+@property --reach {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 126%;
 }
 
 /* A gold contact pad around whatever has the keyboard's attention. */

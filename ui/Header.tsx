@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 
 import { callouts } from '../board/callouts.ts';
-import { boardTall, boardWide, widthsOf } from '../board/pictures.ts';
+import { Photo } from '../board/Photo.tsx';
+import { boardTall, boardWide } from '../board/pictures.ts';
 import { links, person } from '../content/facts.ts';
 import styles from './Header.module.css';
 
@@ -40,39 +41,17 @@ export function Header() {
         </div>
       </div>
 
+      {/* Two pictures of the same view. The lit one spreads over the standby one as the page opens. */}
       <div className={styles.board}>
-        <Board mood="standby" />
-        <Board mood="lit" />
+        <div className={styles.picture}>
+          <Photo picture={boardWide.standby} tall={boardTall.standby} sizes="100vw" alt="" loading="eager" fetchPriority="high" />
+        </div>
+        <div className={`${styles.picture} ${styles.lit}`}>
+          <Photo picture={boardWide.lit} tall={boardTall.lit} sizes="100vw" alt="" loading="eager" />
+        </div>
         <Callouts />
       </div>
     </header>
-  );
-}
-
-// Two pictures of the same view. The lit one spreads over the standby one as the page opens.
-function Board({ mood }: { mood: 'standby' | 'lit' }) {
-  const wide = boardWide[mood];
-  const tall = boardTall[mood];
-
-  return (
-    <picture className={mood === 'lit' ? `${styles.picture} ${styles.lit}` : styles.picture}>
-      <source
-        media="(max-width: 759px)"
-        srcSet={widthsOf(tall)}
-        sizes="100vw"
-        width={tall[1]!.width}
-        height={tall[1]!.height}
-      />
-      <img
-        src={wide[0]!.src}
-        srcSet={widthsOf(wide)}
-        sizes="100vw"
-        width={wide[1]!.width}
-        height={wide[1]!.height}
-        alt=""
-        fetchPriority={mood === 'standby' ? 'high' : undefined}
-      />
-    </picture>
   );
 }
 
