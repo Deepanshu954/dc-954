@@ -1,0 +1,16 @@
+{
+  "name": "dc-954-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild main.js --bundle --format=esm --target=es2022 --minify --outdir=build",
+    "start": "npm run build && node serve.js"
+  },
+  "dependencies": {
+    "postprocessing": "6.39.6",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.2"
+  }
+}
