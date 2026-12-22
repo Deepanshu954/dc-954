@@ -1,0 +1,43 @@
+.footer {
+  display: grid;
+  gap: 40px;
+  margin-top: clamp(72px, 8vw, 128px);
+  padding: 48px var(--edge) 64px;
+  background: #001c23;
+}
+
+.signature {
+  width: min(100%, 460px);
+  height: auto;
+}
+
+.notes {
+  display: grid;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.95em;
+}
+
+.notes a {
+  color: var(--silk);
+}
+
+.notes strong {
+  margin-right: 6px;
+  color: var(--silk);
+  font-weight: 800;
+  font-stretch: 125%;
+}
+
+@media (min-width: 1000px) {
+  .footer {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px;
+  }
+}
+
+@media print {
+  .footer {
+    display: none;
+  }
+}

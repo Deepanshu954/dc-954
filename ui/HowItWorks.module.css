@@ -1,0 +1,226 @@
+.how {
+  margin-top: clamp(64px, 7vw, 120px);
+}
+
+/* A plate with one cut corner, like every panel on the site. */
+.figure {
+  --plate: #001c23;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 24px;
+  margin: 24px calc(-1 * min(var(--edge), 20px)) 0;
+  padding: 28px 20px;
+}
+
+.figure::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--plate);
+  clip-path: polygon(24px 0, 100% 0, 100% 100%, 0 100%, 0 24px);
+}
+
+.controls {
+  display: grid;
+  gap: 16px;
+}
+
+.switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.switches legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.switches label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border: 1.5px solid var(--trace);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 120ms;
+}
+
+.switches label:hover {
+  border-color: var(--gold);
+}
+
+.switches input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  cursor: inherit;
+}
+
+.switches input:focus-visible {
+  outline: none;
+}
+
+.switches label:has(:focus-visible) {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.switches label:has(:checked) {
+  color: var(--void);
+  background: var(--silk);
+  border-color: var(--silk);
+}
+
+.switches input:checked {
+  border-color: var(--void);
+  background: var(--void);
+}
+
+/* All the answers share one place, so switching never moves the page. */
+.answers {
+  display: grid;
+}
+
+.answers p {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.figure svg {
+  width: 100%;
+  max-width: 1360px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.figure svg [data-when] {
+  display: none;
+}
+
+.figure .wide {
+  display: none;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  font-size: 0.9em;
+}
+
+.key li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.key li::before {
+  content: '';
+  width: 28px;
+  border-top: 5px solid var(--ember);
+}
+
+.key li + li::before {
+  border-top: 5px dotted var(--ice);
+}
+
+.figure:has([value='none']:checked) [data-when='none'],
+.figure:has([value='redis']:checked) [data-when='redis'],
+.figure:has([value='kafka']:checked) [data-when='kafka'],
+.figure:has([value='app']:checked) [data-when='app'],
+.figure:has([value='copies']:checked) [data-when='copies'] {
+  display: inline;
+  visibility: visible;
+}
+
+.figure:has([value='redis']:checked) [data-stops='redis'],
+.figure:has([value='kafka']:checked) [data-stops='kafka'],
+.figure:has([value='app']:checked) [data-stops='app'],
+.figure:has([value='copies']:checked) [data-stops='copies'] {
+  opacity: 0.28;
+}
+
+.design {
+  display: grid;
+  gap: 28px 48px;
+  margin-top: 48px;
+}
+
+.design dt {
+  font-size: 1.1em;
+  font-weight: 700;
+  font-stretch: 112%;
+}
+
+.design dd {
+  max-width: 46ch;
+}
+
+@media (min-width: 760px) {
+  .figure {
+    margin-right: 0;
+    margin-left: 0;
+    padding: 36px clamp(28px, 3vw, 56px);
+  }
+
+  .figure .wide {
+    display: block;
+  }
+
+  .figure .tall {
+    display: none;
+  }
+
+  .design {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1100px) {
+  .controls {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 48px;
+    align-items: end;
+  }
+
+  .design {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media print {
+  .how {
+    margin-top: 7pt;
+  }
+
+  .how h3,
+  .figure {
+    display: none;
+  }
+
+  .design {
+    grid-template-columns: 1fr 1fr;
+    gap: 2pt 9mm;
+    margin: 0;
+  }
+
+  .design div {
+    display: grid;
+    grid-template-columns: 6.6em 1fr;
+  }
+
+  .design dt {
+    font-size: 8.4pt;
+    font-stretch: 100%;
+  }
+}

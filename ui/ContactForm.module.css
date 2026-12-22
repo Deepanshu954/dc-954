@@ -1,0 +1,81 @@
+.form {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--trace);
+  border-radius: 0;
+  color: var(--silk);
+  background: #001c23;
+  font: inherit;
+}
+
+.field textarea {
+  display: block;
+  min-height: 160px;
+  resize: vertical;
+}
+
+.field input:hover,
+.field textarea:hover {
+  border-color: var(--muted);
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--gold);
+}
+
+.field p {
+  color: var(--gold);
+}
+
+.trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.form button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.status {
+  display: flex;
+  gap: 12px;
+  min-height: 3.2em;
+}
+
+/* The answer's real status code, in the typeface used for codes. */
+.code {
+  color: var(--gold);
+  font: 1em/1.6 var(--mono);
+}
+
+[data-status='sent'] .code {
+  color: var(--ember);
+}
+
+/* The form sends with JavaScript, so without it only the other ways to reach me are shown. */
+@media (scripting: none) {
+  .form {
+    display: none;
+  }
+}

@@ -1,0 +1,122 @@
+.section {
+  display: grid;
+  gap: 40px;
+  margin-top: var(--between);
+  padding: 0 var(--edge);
+}
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+  margin-top: 20px;
+}
+
+.ways a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* Shown in place of the form when JavaScript is off. */
+.noForm {
+  display: none;
+}
+
+@media (scripting: none) {
+  .noForm {
+    display: block;
+  }
+}
+
+.antenna {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 240px);
+  mask-image: linear-gradient(#000 80%, transparent 99%), linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-composite: intersect;
+}
+
+.antenna .lit {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.section:has([data-status='sending']) .lit {
+  opacity: 0.45;
+}
+
+.section:has([data-status='sent']) .lit {
+  opacity: 1;
+}
+
+/* Two rings leave the tip once the message is on its way. */
+.antenna i,
+.antenna i::after {
+  position: absolute;
+  top: 3%;
+  left: 60%;
+  width: 24px;
+  height: 24px;
+  margin: -12px;
+  border: 2px solid var(--ember);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.antenna i::after {
+  content: '';
+  top: 50%;
+  left: 50%;
+}
+
+.section:has([data-status='sent']) .antenna i,
+.section:has([data-status='sent']) .antenna i::after {
+  animation: transmit 1.6s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+@keyframes transmit {
+  from {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(7);
+  }
+}
+
+@media (min-width: 1000px) {
+  .section {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
+    gap: 48px;
+  }
+
+  .ways {
+    display: grid;
+    justify-items: start;
+  }
+
+  .message {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Wider than its column. The dark edge of the picture disappears behind the form. */
+  .antenna {
+    align-self: start;
+    width: 140%;
+    margin: -9vw -20% 0;
+  }
+}
+
+/* The addresses are at the top of the printed page. */
+@media print {
+  .section {
+    display: none;
+  }
+}

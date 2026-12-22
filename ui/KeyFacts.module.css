@@ -1,0 +1,59 @@
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px 8px;
+  padding: 40px var(--edge) 0;
+}
+
+.facts div::before {
+  content: '';
+  display: block;
+  height: 44px;
+  margin-bottom: 14px;
+  background: linear-gradient(#f0c46c, var(--gold) 22%, #b57c20);
+
+  /* Nine contacts. The clip trims the last gap, where a hair of a tenth one would show. */
+  mask-image: repeating-linear-gradient(90deg, #000 0 8%, transparent 0 11.111%);
+  clip-path: inset(0 3px 0 0);
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.facts dd {
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 1.3;
+}
+
+@media (min-width: 760px) {
+  .facts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .facts {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media print {
+  .facts {
+    grid-template-columns: repeat(6, auto);
+    margin-top: 9pt;
+    padding: 5pt 0;
+    border: solid #000;
+    border-width: 1.5pt 0 0.5pt;
+  }
+
+  .facts div::before {
+    display: none;
+  }
+
+  .facts dd {
+    font-size: 8.4pt;
+  }
+}

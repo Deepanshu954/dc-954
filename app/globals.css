@@ -1,0 +1,338 @@
+/* Colours, type and spacing for the whole site. Each section keeps its own styles beside it in ui/. */
+
+:root {
+  color-scheme: dark;
+
+  --void: #00090d;
+  --petrol: #002d36;
+  --trace: #025d66;
+  --gold: #d69a30;
+  --silk: #e3e7e0;
+  --muted: #a7b6b9;
+  --ice: #b1d9f0;
+  --ember: #f16621;
+
+  --text: var(--font-saira), system-ui, sans-serif;
+  --mono: var(--font-b612), ui-monospace, monospace;
+
+  /* Every section starts on this same left edge. Past 1920px the page stops growing. */
+  --edge: max(clamp(20px, 5vw, 72px), (100vw - 1776px) / 2);
+  --between: clamp(104px, 13vw, 208px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--void);
+  scroll-behavior: smooth;
+  scroll-padding-top: 32px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  color: var(--silk);
+  background: var(--void);
+  font: 400 clamp(17px, 14px + 0.28vw, 20px) / 1.6 var(--text);
+  font-stretch: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Headings are set wide. The width of the letters is this site's signature. */
+h1,
+h2 {
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.08;
+}
+
+h3 {
+  font-size: clamp(22px, 1.9vw, 30px);
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* 54ch is about 70 characters of real text in this typeface. */
+p {
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+a:hover {
+  color: var(--gold);
+}
+
+/* A gold contact pad around whatever has the keyboard's attention. */
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+}
+
+::selection {
+  color: var(--void);
+  background: var(--gold);
+}
+
+/* The 404 page: the board on standby, with nothing running. Its styles are here because Next
+   would load a separate file for it on every page. */
+.lost {
+  display: grid;
+  overflow: hidden;
+}
+
+.lost > * {
+  grid-area: 1 / 1;
+}
+
+.lost img {
+  width: 100%;
+  height: 100svh;
+  object-fit: cover;
+  object-position: 60% 50%;
+  mask-image: radial-gradient(ellipse 80% 70% at 10% 25%, #0002 45%, #000);
+}
+
+.lost div {
+  position: relative;
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  justify-items: start;
+  padding: clamp(48px, 12vh, 140px) var(--edge);
+}
+
+.lost h1 {
+  max-width: 12ch;
+  font-size: clamp(40px, 6.4vw, 104px);
+}
+
+.lost h1 ~ p {
+  font-size: 1.2em;
+}
+
+.lost p:first-child {
+  color: var(--gold);
+  font: 1.2em/1 var(--mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Like a data sheet: the heading in a side column, what it's about beside it. */
+.row {
+  display: grid;
+  gap: 20px;
+}
+
+@media (min-width: 1000px) {
+  .row {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 32px 48px;
+  }
+}
+
+/* The main action. The shape sits behind the text, so the focus ring is never cut off. */
+.button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 24px 2px;
+  border: 0;
+  color: var(--void);
+  background: none;
+  font: 700 1em/1.2 var(--text);
+  font-stretch: 112%;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 120ms;
+}
+
+.button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(var(--ember) calc(100% - 4px), #a93f0b 0);
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px);
+}
+
+.button:hover {
+  color: var(--void);
+}
+
+.button:hover::before {
+  background: linear-gradient(#ff7d3d calc(100% - 4px), #a93f0b 0);
+}
+
+/* A real press: down fast, up a little slower. */
+.button:active {
+  transform: translateY(3px);
+  transition-duration: 60ms;
+}
+
+/* A second-choice button, dressed as a link. */
+.quiet {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: 600 1em var(--text);
+  text-decoration: underline 2px var(--gold);
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 32px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* On paper: one clean A4 page, dark text on white, no pictures.
+   Each section's own file says how it changes on paper. This is what they share. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 14mm 10mm;
+  }
+
+  :root {
+    color-scheme: light;
+    --void: #fff;
+    --silk: #000;
+    --muted: #444;
+    --trace: #bbb;
+    --edge: 0px;
+    --between: 0;
+  }
+
+  body {
+    font-size: 8.4pt;
+    line-height: 1.36;
+  }
+
+  h2 {
+    font-size: 13pt;
+  }
+
+  h3 {
+    font-size: 9.5pt;
+  }
+
+  p {
+    max-width: none;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  /* The small sections share two columns. TinyScale and the timeline get the full width. */
+  main {
+    columns: 2;
+    column-gap: 9mm;
+  }
+
+  main > * {
+    break-inside: avoid;
+  }
+
+  main > dl,
+  main > #tinyscale,
+  main > #timeline {
+    column-span: all;
+  }
+
+  :root main > section {
+    padding-top: 9pt;
+  }
+
+  img {
+    display: none;
+  }
+
+  /* Paper can't be clicked, so a link shows its address. */
+  .links a {
+    min-height: 0;
+    font-size: 0;
+  }
+
+  .links a::after {
+    content: attr(href);
+    font-size: 8.4pt;
+  }
+}
