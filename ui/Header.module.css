@@ -5,13 +5,16 @@
 
 .bar {
   display: flex;
+  /* On a narrow phone the links take a line of their own. */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0 12px;
   padding: 16px var(--edge) 0;
 }
 
 .handle {
+  white-space: nowrap;
   font-size: clamp(17px, 5vw, 20px);
   font-weight: 800;
   font-stretch: 125%;
@@ -20,7 +23,7 @@
 .links {
   display: flex;
   gap: clamp(12px, 3vw, 36px);
-  font-size: 0.9em;
+  font-size: var(--label);
 }
 
 .links a {

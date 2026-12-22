@@ -67,12 +67,23 @@
   text-anchor: middle;
 }
 
-.large {
-  font-size: 19px;
+/* These sizes shrink with the drawing. On screens from 360 pixels wide, a label is at least 16 pixels. */
+.chip .large,
+.contact .large {
+  font-size: 24px;
 }
 
-.small {
-  font-size: 14px;
+.chip .small,
+.contact .small {
+  font-size: 18px;
+  font-stretch: 78%;
+}
+
+@media (min-width: 1200px) {
+  .chip .large,
+  .contact .large {
+    font-size: 20px;
+  }
 }
 
 /* The visitor comes in through a gold contact at the edge of the board. */

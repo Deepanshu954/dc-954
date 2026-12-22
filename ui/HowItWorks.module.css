@@ -115,7 +115,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 32px;
-  font-size: 0.9em;
+  font-size: var(--label);
 }
 
 .key li {
@@ -126,6 +126,7 @@
 
 .key li::before {
   content: '';
+  flex: none;
   width: 28px;
   border-top: 5px solid var(--ember);
 }
@@ -173,16 +174,34 @@
     padding: 36px clamp(28px, 3vw, 56px);
   }
 
+  .design {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* On a tablet the wide drawing would be too small to read. The tall one stands beside its switches. */
+@media (min-width: 760px) and (max-width: 999px) {
+  .figure {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    gap: 24px 40px;
+  }
+
+  .figure .tall {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  .key {
+    align-self: end;
+  }
+}
+
+@media (min-width: 1000px) {
   .figure .wide {
     display: block;
   }
 
   .figure .tall {
     display: none;
-  }
-
-  .design {
-    grid-template-columns: 1fr 1fr;
   }
 }
 

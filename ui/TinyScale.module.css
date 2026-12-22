@@ -57,7 +57,7 @@
 .tests thead th {
   padding: 0 0 8px;
   color: var(--muted);
-  font-size: 0.9em;
+  font-size: var(--label);
   font-weight: 400;
   text-align: left;
 }

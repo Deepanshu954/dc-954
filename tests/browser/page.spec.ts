@@ -48,6 +48,37 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
   });
 }
 
+test('no text is smaller than 16 pixels, and every label in the drawing fits on its part', async ({ page }) => {
+  await page.goto('/');
+
+  for (const width of [360, 390, 768, 1000, 1200, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+
+    const tooSmall = await page.evaluate(() =>
+      [...document.querySelectorAll('body *')]
+        .filter((element) => element.checkVisibility({ visibilityProperty: true }))
+        .filter((element) => [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()))
+        .map((element) => {
+          // A drawing shrinks and grows with the screen, and its text with it.
+          const zoom = element instanceof SVGGraphicsElement ? element.getScreenCTM()!.a : 1;
+          return { text: element.textContent, size: parseFloat(getComputedStyle(element).fontSize) * zoom };
+        })
+        .filter(({ size }) => size < 15.99),
+    );
+
+    expect(tooSmall, `at ${width} pixels wide`).toEqual([]);
+
+    const tooWide = await page.evaluate(() =>
+      [...document.querySelectorAll('#tinyscale svg text')]
+        .filter((label) => label.checkVisibility())
+        .filter((label) => label.getBoundingClientRect().width > label.previousElementSibling!.getBoundingClientRect().width * 0.92)
+        .map((label) => label.textContent),
+    );
+
+    expect(tooWide, `at ${width} pixels wide`).toEqual([]);
+  }
+});
+
 test('the board at the end of the page reaches both sides of the screen', async ({ page }) => {
   await page.goto('/');
 
@@ -71,6 +102,16 @@ test('it prints on one A4 page, with the pictures left out', async ({ page }) =>
   await expect(page.getByText(tinyscale.text)).toBeVisible();
   await expect(page.getByText('github.com/Deepanshu954', { exact: true })).toBeVisible();
   await expect(page.locator('img').first()).toBeHidden();
+});
+
+test('on paper, a label is smaller than the fact it belongs to', async ({ page }) => {
+  await page.goto('/');
+  await page.emulateMedia({ media: 'print' });
+
+  const sizeOf = (text: string) => page.getByText(text, { exact: true }).first().evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+
+  expect(await sizeOf('Core')).toBeLessThan(await sizeOf('Java, Spring Boot'));
+  expect(await sizeOf('Requests')).toBeLessThan(await sizeOf('60,001'));
 });
 
 test('switching a part off changes the route and says what happens', async ({ page }) => {
@@ -149,7 +190,8 @@ test('a keyboard reaches every link and control in reading order, with a ring ar
     }
   }
 
-  expect(names.slice(0, 4)).toEqual(['GitHub', 'LinkedIn', 'LeetCode', 'Send a message']);
+  const links = ['GitHub', 'LinkedIn', 'LeetCode', ...(person.resume ? ['Résumé'] : [])];
+  expect(names.slice(0, links.length + 1)).toEqual([...links, 'Send a message']);
   expect(names).toContain('Nothing');
   expect(names).toContain('Send message');
   expect(names).not.toContain('Leave this empty');
@@ -162,4 +204,23 @@ test('an address with no page says so and leads back', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('This trace goes nowhere');
   await page.getByRole('link', { name: 'Back to the board' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(person.name);
+});
+
+test('a shared link shows a picture with the name, and every icon loads', async ({ page, request }) => {
+  await page.goto('/');
+
+  const shared = (name: string) => page.locator(`meta[property="${name}"]`).getAttribute('content');
+  expect(await shared('og:title')).toContain(person.name);
+  expect(await shared('og:image:alt')).toContain(person.name);
+  expect([await shared('og:image:width'), await shared('og:image:height')]).toEqual(['1200', '630']);
+
+  // Some chat apps leave out a picture larger than 300 KB.
+  const picture = await request.get(new URL((await shared('og:image'))!).pathname);
+  expect(picture.headers()['content-type']).toBe('image/jpeg');
+  expect((await picture.body()).length).toBeLessThan(300_000);
+
+  for (const rel of ['icon', 'apple-touch-icon']) {
+    const icon = await page.locator(`link[rel="${rel}"]`).first().getAttribute('href');
+    expect((await request.get(icon!)).ok()).toBe(true);
+  }
 });
