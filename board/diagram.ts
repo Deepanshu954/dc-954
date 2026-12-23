@@ -3,8 +3,8 @@
 
 import type { failures } from '../content/facts.ts';
 
-type Scenario = (typeof failures)[number]['id'];
-type PartId = 'visitor' | 'gateway' | 'app1' | 'app2' | 'redis' | 'database1' | 'database2' | 'copy1' | 'copy2' | 'kafka' | 'clicks';
+export type Scenario = (typeof failures)[number]['id'];
+export type PartId = 'visitor' | 'gateway' | 'app1' | 'app2' | 'redis' | 'database1' | 'database2' | 'copy1' | 'copy2' | 'kafka' | 'clicks';
 type Point = [x: number, y: number];
 type Stretch = [start: Point, end: Point];
 
@@ -88,6 +88,9 @@ export const stoppedParts: Record<Scenario, PartId[]> = {
   copies: ['copy1', 'copy2'],
 };
 
+/** The parts that do more while another one is stopped. */
+export const takesOver: Partial<Record<PartId, Scenario>> = { app2: 'app', database1: 'redis', database2: 'redis' };
+
 /** The way the visitor's redirect goes, and where the click is counted afterwards. */
 export const routes: Record<Scenario, { redirect: PartId[]; click: PartId[] }> = {
   none: { redirect: ['visitor', 'gateway', 'app1', 'redis'], click: ['app1', 'kafka', 'clicks'] },
@@ -96,6 +99,25 @@ export const routes: Record<Scenario, { redirect: PartId[]; click: PartId[] }> =
   app: { redirect: ['visitor', 'gateway', 'app2', 'redis'], click: ['app2', 'kafka', 'clicks'] },
   copies: { redirect: ['visitor', 'gateway', 'app1', 'redis'], click: ['app1', 'kafka', 'clicks'] },
 };
+
+/** One way that traffic takes, and which share of it does. */
+export type Flow = { kind: 'redirect' | 'click'; stops: PartId[]; share: number };
+
+/** Where all of the traffic goes. The gateway splits it evenly between the app servers that are up. */
+export function flowsOf(scenario: Scenario): Flow[] {
+  const isUp = (part: PartId) => !stoppedParts[scenario].includes(part);
+
+  const servers = (['app1', 'app2'] as const).filter(isUp);
+  // Redirects read Redis first. Without it, every link is in one of the two databases.
+  const sources: PartId[] = isUp('redis') ? ['redis'] : ['database1', 'database2'];
+
+  const redirects = servers.flatMap((server) =>
+    sources.map((source): Flow => ({ kind: 'redirect', stops: ['visitor', 'gateway', server, source], share: 1 / servers.length / sources.length })),
+  );
+  const clicks = servers.map((server): Flow => ({ kind: 'click', stops: [server, 'kafka', 'clicks'], share: 1 / servers.length }));
+
+  return isUp('kafka') ? [...redirects, ...clicks] : redirects;
+}
 
 /** Leaves one part, turns halfway, and arrives at the other. */
 function pointsBetween({ parts, flows }: Drawing, from: PartId, to: PartId): Point[] {
@@ -172,6 +194,36 @@ export const allRoads = (drawing: Drawing): string => roadsOf(drawing).map(toPat
 export function routePath(drawing: Drawing, stops: PartId[]): string {
   const points = stops.slice(1).flatMap((part, i) => pointsBetween(drawing, stops[i]!, part));
   return points.length > 0 ? roadPath(points, drawing.corner) : '';
+}
+
+/** The same way, as something you can ask for a place. Inside a part there is none, because nobody can see it there. */
+export function wayThrough(drawing: Drawing, stops: PartId[]) {
+  const legs = stops.slice(1).map((part, i) => cutCorners(pointsBetween(drawing, stops[i]!, part), drawing.corner));
+  const stretches: { from: number; start: Point; dx: number; dy: number; isInside: boolean }[] = [];
+  let length = 0;
+
+  legs.forEach((leg, i) => {
+    const entry = legs[i - 1]?.at(-1);
+    const points = entry ? [entry, ...leg] : leg;
+
+    points.slice(1).forEach((end, k) => {
+      const start = points[k]!;
+      const size = Math.hypot(end[0] - start[0], end[1] - start[1]);
+      if (size === 0) return;
+
+      stretches.push({ from: length, start, dx: (end[0] - start[0]) / size, dy: (end[1] - start[1]) / size, isInside: Boolean(entry) && k === 0 });
+      length += size;
+    });
+  });
+
+  function at(way: number) {
+    if (way < 0 || way > length) return null;
+
+    const { from, start, dx, dy, isInside } = stretches.findLast((stretch) => stretch.from <= way)!;
+    return isInside ? null : { x: start[0] + dx * (way - from), y: start[1] + dy * (way - from), dx, dy };
+  }
+
+  return { length, at };
 }
 
 const stretchesOf = (roads: Point[][]) => roads.flatMap((points) => points.slice(1).map((to, i): Stretch => [points[i]!, to]));

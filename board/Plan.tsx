@@ -1,4 +1,5 @@
-import { allRoads, type Drawing, holesBeside, type Part, pinDepth, pinRow, routePath, routes, stoppedParts } from './diagram.ts';
+import { allRoads, type Drawing, holesBeside, type Part, pinDepth, pinRow, routePath, routes, stoppedParts, takesOver } from './diagram.ts';
+import type { PartId } from './diagram.ts';
 import styles from './Plan.module.css';
 
 // TinyScale from above, drawn like the board it lives on: roads with gold edges and dark chips.
@@ -45,7 +46,7 @@ export function Plan({ drawing, className }: { drawing: Drawing; className?: str
         const stoppedBy = Object.entries(stoppedParts).find(([, stopped]) => (stopped as string[]).includes(id))?.[0];
 
         return (
-          <g key={id} data-stops={stoppedBy} className={id === 'visitor' ? styles.contact : styles.chip}>
+          <g key={id} data-stops={stoppedBy} data-takes-over={takesOver[id as PartId]} className={id === 'visitor' ? styles.contact : styles.chip}>
             <Chip part={part} drawing={drawing} />
           </g>
         );

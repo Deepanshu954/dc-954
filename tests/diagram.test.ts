@@ -3,8 +3,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { distanceToRoads, drawings, holesBeside, pinDepth, pinRow, roadPath, routes, stoppedParts } from '../board/diagram.ts';
+import { distanceToRoads, drawings, flowsOf, holesBeside, pinDepth, pinRow, roadPath, routes, stoppedParts, wayThrough } from '../board/diagram.ts';
 import { failures } from '../content/facts.ts';
+import { createTimetable, RATE } from '../ui/stream/timetable.ts';
 
 test('a corner is cut at 45 degrees', () => {
   assert.equal(roadPath([[0, 0], [100, 0], [100, 100]], 20), 'M0 0L80 0L100 20L100 100');
@@ -110,4 +111,69 @@ test('both drawings hold the same parts, and none of them overlap or leave the p
       }
     }
   }
+});
+
+// ---------- the stream of redirects ----------
+
+test('all of the traffic is sent on, whatever is stopped, and never through a stopped part', () => {
+  for (const { id } of failures) {
+    const flows = flowsOf(id);
+    const redirects = flows.filter(({ kind }) => kind === 'redirect');
+
+    assert.ok(Math.abs(redirects.reduce((sum, { share }) => sum + share, 0) - 1) < 1e-9, `with "${id}" stopped`);
+    for (const { stops } of flows) {
+      for (const part of stops) assert.ok(!stoppedParts[id].includes(part), `with "${id}" stopped, traffic still goes to ${part}`);
+    }
+  }
+});
+
+test('the gateway splits traffic evenly, and one app server takes all of it when the other is stopped', () => {
+  const load = (id: (typeof failures)[number]['id'], part: string) =>
+    flowsOf(id).filter(({ kind, stops }) => kind === 'redirect' && stops.some((stop) => stop === part)).reduce((sum, { share }) => sum + share, 0);
+
+  assert.deepEqual([load('none', 'app1'), load('none', 'app2')], [0.5, 0.5]);
+  assert.deepEqual([load('app', 'app1'), load('app', 'app2')], [0, 1]);
+  assert.deepEqual([load('redis', 'database1'), load('redis', 'database2')], [0.5, 0.5]);
+});
+
+test('clicks are counted behind every redirect, except while Kafka is stopped', () => {
+  for (const { id } of failures) {
+    const clicks = flowsOf(id).filter(({ kind }) => kind === 'click');
+    assert.equal(clicks.reduce((sum, { share }) => sum + share, 0), id === 'kafka' ? 0 : 1);
+  }
+});
+
+test('a redirect stays on the roads, and out of sight inside the parts', () => {
+  for (const drawing of Object.values(drawings)) {
+    for (const { stops } of failures.flatMap(({ id }) => flowsOf(id))) {
+      const way = wayThrough(drawing, stops);
+
+      for (let at = 0; at <= way.length; at += 3) {
+        const place = way.at(at);
+        if (place) assert.ok(distanceToRoads(drawing, [place.x, place.y]) < 1, `${stops.join(' ')} leaves the road at ${place.x}, ${place.y}`);
+      }
+      assert.ok(way.at(1) && way.at(way.length - 1));
+    }
+  }
+});
+
+test('three hundred redirects leave every second, as in the failure test', () => {
+  assert.equal(RATE, 300);
+
+  const timetable = createTimetable('none');
+  assert.equal(timetable.leaving(4, 5).length, 300);
+  assert.equal(new Set(timetable.leaving(0, 60).map(({ number }) => number)).size, 18_000);
+});
+
+test('switching a part off changes the way of the redirects that leave after it, and of no others', () => {
+  const timetable = createTimetable('none');
+  timetable.change('app', 2);
+
+  const ways = (from: number, to: number) => new Set(timetable.leaving(from, to).flatMap(({ redirect }) => redirect.stops));
+  assert.ok(ways(1, 2).has('app1'));
+  assert.ok(!ways(2, 3).has('app1'));
+
+  timetable.change('none', 3);
+  assert.ok(ways(3, 4).has('app1'));
+  assert.ok(!ways(2, 3).has('app1'));
 });

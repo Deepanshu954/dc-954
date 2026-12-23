@@ -96,11 +96,17 @@
   visibility: hidden;
 }
 
-.figure svg {
+.drawing {
+  position: relative;
   width: 100%;
   max-width: 1360px;
-  height: auto;
   margin: 0 auto;
+}
+
+.figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .figure svg [data-when] {
@@ -111,11 +117,40 @@
   display: none;
 }
 
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 32px;
+  font-size: var(--label);
+}
+
 .key {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 32px;
-  font-size: var(--label);
+}
+
+/* These two belong to the moving traffic. */
+.speed,
+.count {
+  display: none;
+  color: var(--muted);
+}
+
+.count b {
+  color: var(--silk);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.figure[data-stream='on'] .speed,
+.figure[data-stream='on'] .count {
+  display: block;
+}
+
+.count {
+  margin-left: auto;
 }
 
 .key li {
@@ -149,6 +184,33 @@
 .figure:has([value='app']:checked) [data-stops='app'],
 .figure:has([value='copies']:checked) [data-stops='copies'] {
   opacity: 0.28;
+  animation: fail 0.45s steps(1);
+}
+
+/* A light that goes out: it catches itself twice, and then stays dark. */
+@keyframes fail {
+  0%,
+  30%,
+  62% {
+    opacity: 1;
+  }
+
+  18%,
+  48%,
+  80% {
+    opacity: 0.12;
+  }
+}
+
+/* Whoever does the work of a stopped part glows. */
+.figure:has([value='redis']:checked) [data-takes-over='redis'],
+.figure:has([value='app']:checked) [data-takes-over='app'] {
+  --rim: var(--ember);
+}
+
+/* With real traffic on the roads, the single line that stands for it can go. */
+.figure.figure[data-stream='on'] svg [data-when] {
+  display: none;
 }
 
 .design {
@@ -186,12 +248,16 @@
     gap: 24px 40px;
   }
 
-  .figure .tall {
+  .drawing {
     grid-area: 1 / 2 / span 2;
   }
 
-  .key {
+  .legend {
     align-self: end;
+  }
+
+  .count {
+    margin-left: 0;
   }
 }
 
