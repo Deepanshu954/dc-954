@@ -2,7 +2,7 @@
 
 You are the lead creative developer on this site. You own art direction and front end. The bar is an Apple product page for clarity.
 
-The site is one fast page, styled like the data sheet of a circuit board. It runs no 3D and has no game. The board in its pictures is the finished model in `assets`, photographed once. The first plan, a machine you could open and drive through, is in this file's history at commit `e954fda`.
+The site is one page, styled like the data sheet of a circuit board, and the board is alive: it powers on, traffic runs over its roads, and scrolling takes the visitor along with one redirect. No 3D runs in the browser and there is no game. The board is the finished model in `assets`, photographed and filmed in advance. The first plan, a machine you could open and drive through, is in this file's history at commit `e954fda`.
 
 Read this whole file before you change anything.
 
@@ -78,14 +78,15 @@ One page at `/`, rendered on the server. A recruiter should understand me in 30 
 
 | Part | What it holds |
 | --- | --- |
-| Header | My name, my role line, when I'm available, my links and "Send a message". Below them the whole board, on standby. Its lights come on as the page opens. Each label on it leads to a section |
+| Header | My name, my role line, when I'm available, my links and "Send a message". Below them the whole board, on standby. The power comes on as the page opens, and from then on traffic runs over it. Each label on it leads to a section |
+| The ride | "Follow one redirect". Scrolling moves a camera from the header's picture down to the road, through the NGINX gate, over the processor and past Redis to the antenna. Four captions say what each part does. It can be skipped |
 | Key facts | Type: backend engineer. Core: Java, Spring Boot. Data: PostgreSQL, Redis. Messaging: Kafka. Runs on: Docker. Ships: May 2027 (graduation) |
-| TinyScale | First and largest: the text, the links, both load tests with their conditions, and a drawing of the route a redirect takes. Switch a part off and the redirect finds another way |
-| Sentinel | The text, its four parts, one link |
-| Mystic India | One paragraph, two links |
+| TinyScale | First and largest: the text, the links, both load tests with their conditions, and a drawing of the route a redirect takes. The load test runs again at its real speed, 1,000 dots a second. The drawing runs at the failure test's 300 a second: switch a part off and the stream finds another way |
+| Sentinel | The text, its four parts, one link. Below them a drawing of how it scales, with made-up traffic and no numbers. The heat sink in the picture gets as hot as that traffic |
+| Mystic India | One paragraph, two links. The display's tiles come on one by one |
 | Tools | Each tool next to where I used it. No bars, stars or percentages |
-| Problem solving | About me, in my own words, beside the numbers from section 2 |
-| Timeline | Five memory slots, one for each year, then education and certificates |
+| Problem solving | About me, in my own words, beside the numbers from section 2. 700 cells light up while the number counts along |
+| Timeline | Five memory slots, one for each year, then education and certificates. The slots light up one after another |
 | Contact | The form, with my email address, LinkedIn, GitHub and résumé beside it |
 | Footer | My name in Hindi, what DC-954 stands for, last update, "Designed by me, built with AI coding tools", and the credit for the pictures |
 
@@ -97,9 +98,25 @@ One page at `/`, rendered on the server. A recruiter should understand me in 30 
 
 ## 4. Look
 
-**The idea.** Light means load. The board is cool and dim on standby, and gold and ember where something is happening.
+**The idea.** Light means load. The board is cool and dim on standby, and gold and ember where something is happening. Once the power is on, something is always happening.
 
-Everything that moves has a cause, and then it stops. The board lights up and my name settles into its full width when the page opens. A redirect runs along its route when a part is switched off. The antenna sends, and the board behind it comes on, when a message leaves for the visitor's mail app.
+### Movement
+
+The page should feel like a machine at work, never like a poster. Everything that moves has a cause:
+
+| What moves | Why |
+| --- | --- |
+| The power comes on, and my name lights up like a sign | The page opened |
+| Traffic on the roads, in the header and in the pictures further down | People keep opening links. It runs only while it's in view |
+| The ride | The visitor scrolls, and the camera follows exactly |
+| Dots in the load test and the drawing | One dot is one redirect, at the speed that was measured |
+| Sparks, and a lamp that goes out | A part was switched off |
+| Copies, and heat in the metal | Sentinel's traffic rises and falls |
+| Headings, contacts, tools, tiles, cells and years light up | They came into view. Each in its own way, and once |
+| Cells and tiles glow, a light runs over a button | The pointer is there |
+| The tip of the antenna flashes, and then sends rings over the whole board | Someone types a message, and opens it in their mail app |
+
+Nothing blocks reading or clicking. Nothing moves for people who asked for less movement: they get the same page, lit, with the ride as a list. People who save data get everything except the films.
 
 ### Colour
 
@@ -128,9 +145,9 @@ Ember appears only on the main action and where something is happening. Use no o
 - Panels and the main button have one cut corner, top left. Real chips mark pin 1 the same way.
 - No two sections are built the same way. Each project has its own part of the board.
 
-### Pictures
+### Pictures and films
 
-All of them come from the finished board in `assets`. `board/camera/README.md` says how to take one again. Phones get smaller files, and in places a taller view.
+All of them come from the finished board in `assets`. `board/camera/README.md` says how to take or film one again. Phones get smaller files, and in places a taller view.
 
 ## 5. Small things
 
@@ -142,6 +159,8 @@ All of them come from the finished board in `assets`. `board/camera/README.md` s
 | Live status | "TinyScale is up right now", only after its server has said so |
 | Tab icon | A chip with gold pins and a lit core |
 | 404 page | The board on standby. "This trace goes nowhere." Button: Back to the board |
+| Scroll hint | "Scroll to follow one redirect", once the board is lit. It leaves with the first bit of scrolling |
+| Pause button | Two bars beside "DC-954". It stops everything that moves by itself, and starts it again. The ride still follows the visitor's scrolling |
 | Reduced motion | The board is lit from the start, and nothing moves |
 
 ## 6. Sending a message
@@ -149,7 +168,7 @@ All of them come from the finished board in `assets`. `board/camera/README.md` s
 The form writes an email, and the visitor sends it from their own address. So the site needs no mail server, no key and no limit against abuse, and my reply goes straight back to them.
 
 - Fields: name and message. The main button says "Open in your mail app". Beside it, for people without one, "Write it in Gmail" opens a new tab. Both have the message filled in.
-- After a click, two rings leave the antenna and the board lights up. Text: "Your mail app should open with the message in it. Press send there. If nothing opens, use Gmail." The page can't know whether the app opened, so it doesn't claim that.
+- After a click, rings of light leave the antenna and the board lights up. Text: "Your mail app should open with the message in it. Press send there. If nothing opens, use Gmail." The page can't know whether the app opened, so it doesn't claim that.
 - Mistakes are explained next to the field, and what they typed always stays.
 - A mail link holds about 2,000 characters. For a longer message, the form says how much has to go.
 - My email address, LinkedIn, GitHub and résumé are always visible beside the form.
@@ -174,16 +193,18 @@ The first version sent messages from a server. It's in the history at commit `f0
 app/            the page, the 404 page and the icons
 content/        facts.ts, the only place facts live
 ui/             the sections, each with its own styles beside it
-board/          the pictures, the labels on them, the TinyScale drawing, and the camera
-public/         the résumé
-tests/          facts, form and drawing; browser/ holds the tests in a real browser
-assets/         the finished 3D the pictures were taken from
+board/          the pictures, the labels on them, the TinyScale drawing, and the camera that takes and films them
+public/         the résumé, and films/
+tests/          facts, form, ride and drawings; browser/ holds the tests in a real browser
+assets/         the finished 3D the pictures and films were made from
 reference/      look targets, the board's layout and the demo
 ```
 
-Nothing in `assets`, `reference` or `board/camera` is loaded by the site.
+Nothing in `assets` or `reference` is loaded by the site. From `board/camera` it takes only the list of views, to know where each part is in a picture.
 
 **Speed.** The words are plain HTML and appear before any picture. First text visible: under 1.5 seconds on a laptop, under 2.5 seconds on a phone on 4G.
+
+**Films.** Each film is there twice: AV1 for most browsers, H.264 for the rest. The ride is one file with all of its pictures, every eighth one first, so it works long before it's complete. The header's film starts as soon as it can, the ride loads after the page itself, and every other film when it's nearly in view. If a film doesn't come, the still picture is already there. All drawings stop while they're out of view.
 
 **Hosting.** `npm run build` turns the whole site into plain files in `out/`. Render serves them for free as the static site `deepanshu954`, built from `main`. Plain files are always ready, while a free server would fall asleep between visitors.
 
@@ -217,6 +238,7 @@ The page leaves these out until I supply them:
 - Every fact is readable without JavaScript, and the page prints on one A4 sheet.
 - It works on a laptop, an Android phone and an iPhone.
 - Three real messages written with the form reached my inbox, one of them from a phone.
-- Keyboard only and reduced motion have each been tested.
+- Keyboard only and reduced motion have each been tested, and so has the page without any film.
+- Scrolling stays smooth on a phone.
 - Nothing in section 8 is on the site.
 - Every ready-made file has a line in `assets/CREDITS.md` with its maker and its licence.

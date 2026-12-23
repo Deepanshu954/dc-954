@@ -1,6 +1,6 @@
 # DC-954
 
-My portfolio: one page, styled like the data sheet of a circuit board. Built with Next.js, and nothing 3D runs on it.
+My portfolio: one page, styled like the data sheet of a circuit board that powers on, carries traffic and takes you along with one redirect. Built with Next.js. The board was filmed in advance, so nothing 3D runs in the browser.
 
 **Online at [deepanshu954.onrender.com](https://deepanshu954.onrender.com)**
 
@@ -22,7 +22,7 @@ Then open http://localhost:3000.
 
 ## Check it
 
-These test the facts, the email the contact form writes, and the drawing:
+These test the facts, the email the contact form writes, the ride and the drawings:
 
 ```bash
 npm test
@@ -51,14 +51,14 @@ It needs no keys and no other settings. If the address ever changes, change `sit
 | --- | --- |
 | `content/facts.ts` | Every fact on the page. Change one here and in section 2 of `SPEC.md`: a test compares the two |
 | `app/`, `ui/` | The page and its sections |
-| `public/` | My résumé |
-| `board/` | The pictures of the board, the drawing of TinyScale, and the camera that took the pictures |
+| `public/` | My résumé, and the films |
+| `board/` | The pictures of the board, the drawing of TinyScale, and the camera that made the pictures and films |
 | `tests/` | The tests |
 | `SPEC.md` | What the site is and the rules it follows |
 | `PROMPTS.md` | Prompts to paste into Claude Code for the next changes |
 | `CLAUDE.md` | Short rules Claude Code reads at the start of every session |
-| `assets/`, `reference/` | The finished 3D board and a demo of it. The site doesn't load them, but its pictures were taken from them |
+| `assets/`, `reference/` | The finished 3D board and a demo of it. The site doesn't load them, but its pictures and films were made from them |
 
-## Licence of the pictures
+## Licence of the pictures and films
 
-The board contains changed parts from the [KiCad libraries](https://github.com/KiCad/kicad-packages3D), so the pictures of it are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `assets/CREDITS.md` lists every ready-made piece and its licence.
+The board contains changed parts from the [KiCad libraries](https://github.com/KiCad/kicad-packages3D), so the pictures and films of it are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `assets/CREDITS.md` lists every ready-made piece and its licence.

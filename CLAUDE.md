@@ -1,12 +1,13 @@
 # DC-954
 
 - `SPEC.md` is the source of truth. Read it before you change anything.
-- The site is one simple page. The owner chose it over a 3D machine and a driving game, so don't bring those back.
+- The site is one page. The owner chose it over a 3D machine and a driving game, so don't bring those back: no 3D runs in the browser.
+- The owner also finds a still page dull. Keep it moving the way section 4 describes, and don't tone it down.
 - Facts live only in `content/facts.ts` and come only from `SPEC.md`, section 2.
 - Keep the pinned versions in section 7.
 - After each visible change: run it, take screenshots at phone and laptop size, and fix the weakest thing.
 - Before you commit, `npm test`, `npm run build` and `npm run test:browser` all pass.
-- The pictures of the board come from the finished 3D in `assets`. To change one, follow `board/camera/README.md`. Never redraw a part by hand.
+- The pictures and films of the board come from the finished 3D in `assets`. To change one, follow `board/camera/README.md`. Never redraw a part by hand.
 - Any new model, picture, font or sound needs a licence that allows it and a line in `assets/CREDITS.md`.
 - The site is plain files on a free static host. It has no server and needs no keys, so keep it that way. Never put a key in code.
 - A new résumé goes in `public` only without the phone number. Section 2 lists what never gets published.
