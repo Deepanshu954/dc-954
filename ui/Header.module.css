@@ -1,6 +1,25 @@
 .header {
+  /* The moment the power comes on. If the film of it is ready sooner, BoardFilm.tsx brings this moment forward. */
+  --power-at: 3.2s;
+
   display: grid;
   grid-template-columns: 100%;
+}
+
+@media (scripting: none) {
+  .header {
+    --power-at: 0.25s;
+  }
+}
+
+/* The words stand in front of the ride, and leave as it starts. */
+.bar,
+.nameLine,
+.intro {
+  position: relative;
+  z-index: 2;
+  opacity: calc(1 - var(--leave, 0));
+  transform: translateY(calc(var(--leave, 0) * -90px));
 }
 
 .bar {
@@ -41,7 +60,23 @@
 .name {
   font-size: calc(100cqi / 5.95);
   line-height: 0.96;
-  animation: settle 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  /* The colour only reaches as far as the box, and the p hangs out of it. */
+  margin-bottom: -0.16em;
+  padding-bottom: 0.16em;
+  color: transparent;
+  background: var(--sign) 0 0 / 280% 100%;
+  background-clip: text;
+  animation:
+    settle 1.5s calc(var(--power-at) + 0.8s) cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    ignite 1.5s calc(var(--power-at) + 0.8s) cubic-bezier(0.4, 0, 0.4, 1) both;
+}
+
+@media (forced-colors: active) {
+  .name {
+    color: CanvasText;
+    background: none;
+  }
 }
 
 .intro {
@@ -92,7 +127,7 @@
 
 .lit img {
   mask-image: radial-gradient(circle at 50% 34%, #000 calc(var(--reach) - 24%), transparent var(--reach));
-  animation: light-up 2.2s 0.25s cubic-bezier(0.3, 0, 0.3, 1) both;
+  animation: light-up 1.8s calc(var(--power-at) + 0.95s) cubic-bezier(0.3, 0, 0.3, 1) both;
 }
 
 @keyframes light-up {
@@ -104,8 +139,40 @@
 /* The letters start narrow and settle wide. */
 @keyframes settle {
   from {
-    font-stretch: 96%;
+    font-stretch: 100%;
   }
+}
+
+@keyframes ignite {
+  from {
+    background-position: 100% 0;
+  }
+}
+
+/* The films lie exactly on the pictures. Each one shows only while it runs. */
+.films {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 3 / 4;
+  mask-image: linear-gradient(#000 82%, transparent 99%);
+  pointer-events: none;
+}
+
+.films video {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  visibility: hidden;
+}
+
+.films video[data-shown] {
+  visibility: visible;
+}
+
+/* During the ride the camera leaves this view, and the labels no longer point at anything. */
+:global([data-riding]) .callouts {
+  visibility: hidden;
 }
 
 /* On small screens the callouts are a plain list under the picture. */
@@ -132,6 +199,10 @@
   .name {
     font-size: calc(100cqi / 10.8);
     white-space: nowrap;
+  }
+
+  .films {
+    aspect-ratio: 16 / 9;
   }
 
   .callouts ul {
@@ -223,6 +294,35 @@
   .callouts li:focus-within i {
     background: var(--gold);
   }
+
+  /* Once the board is lit, the labels come on one after another. */
+  .callouts svg,
+  .callouts i,
+  .callouts a {
+    --from: calc(var(--power-at) + 1.7s + var(--turn) * 0.12s);
+  }
+
+  .callouts svg,
+  .callouts a {
+    animation: appear 0.4s calc(var(--from) + 0.15s) both;
+  }
+
+  .callouts i {
+    animation: touch 0.5s var(--from) cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes touch {
+  from {
+    opacity: 0;
+    scale: 3;
+  }
 }
 
 @media print {
@@ -242,7 +342,18 @@
   }
 
   .name {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    background: none;
     font-size: 27pt;
+  }
+
+  .bar,
+  .nameLine,
+  .intro {
+    opacity: 1;
+    transform: none;
   }
 
   .intro {

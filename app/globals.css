@@ -15,6 +15,10 @@
   --text: var(--font-saira), system-ui, sans-serif;
   --mono: var(--font-b612), ui-monospace, monospace;
 
+  /* A sign that lights up from left to right: dark on the right, hot where the light is, and lit behind it.
+     Moving this over the letters is all it takes. */
+  --sign: linear-gradient(100deg, var(--silk) 0 40%, #fff4e4 45%, #ffab6e 48%, var(--ember) 51%, #5f7276 57% 100%);
+
   /* Labels are a little smaller than the text around them, and never smaller than 16 pixels. On paper they may be. */
   --label: max(16px, 0.9em);
 
@@ -60,9 +64,11 @@ blockquote {
   padding: 0;
 }
 
-/* A few pictures reach past the sides of the screen. (On body, clip would only hide the scrollbar.) */
-main {
-  overflow-x: clip;
+/* A few pictures and lights reach past the sides of the screen. (On body, clip would only hide the scrollbar.) */
+@media screen {
+  main {
+    overflow: clip;
+  }
 }
 
 ul,
@@ -102,6 +108,30 @@ h3 {
   font-stretch: 125%;
   line-height: 1.15;
   text-wrap: balance;
+}
+
+/* Where things may move, a heading is dark until it stands in view, and then it lights up. */
+@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) and (forced-colors: none) {
+  h2[data-arrive] {
+    justify-self: start;
+    width: fit-content;
+    /* The colour only reaches as far as the box, and letters like g hang out of it. */
+    margin-bottom: -0.16em;
+    padding-bottom: 0.16em;
+    color: transparent;
+    background: var(--sign) 100% 0 / 280% 100%;
+    background-clip: text;
+  }
+
+  h2[data-here] {
+    animation: ignite 1.2s cubic-bezier(0.4, 0, 0.4, 1) forwards;
+  }
+}
+
+@keyframes ignite {
+  to {
+    background-position: 0 0;
+  }
 }
 
 /* 54ch is about 70 characters of real text in this typeface. */
@@ -243,6 +273,22 @@ a:hover {
   background: linear-gradient(#ff7d3d calc(100% - 4px), #a93f0b 0);
 }
 
+/* A light runs over it once, from the finger that points at it. */
+.button::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 4px;
+  background: linear-gradient(100deg, transparent 35%, rgb(255 240 220 / 0.75) 50%, transparent 65%) 130% 0 / 260% 100% no-repeat;
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px);
+  pointer-events: none;
+}
+
+.button:hover::after,
+.button:focus-visible::after {
+  background-position: -60% 0;
+  transition: background-position 600ms cubic-bezier(0.3, 0, 0.3, 1);
+}
+
 /* A real press: down fast, up a little slower. */
 .button:active {
   transform: translateY(3px);
@@ -350,7 +396,10 @@ a:hover {
     padding-top: 9pt;
   }
 
-  img {
+  img,
+  video,
+  canvas,
+  [data-picture] {
     display: none;
   }
 
