@@ -84,6 +84,20 @@ test.describe('the ride', () => {
     await expect(shownCaption(page)).toHaveCount(0);
   });
 
+  test('begins with a hint, which never gets in the way of the ride', async ({ page }) => {
+    await page.goto('/');
+    const hint = page.getByText('Scroll to follow one redirect');
+
+    // Somebody who starts to scroll in the very moment in which the hint appears.
+    await expect.poll(() => hint.evaluate((line) => Number(getComputedStyle(line).filter.match(/[\d.]+/)?.[0] ?? 1)), { timeout: 15_000, intervals: [50] }).toBeGreaterThan(0.2);
+    await rideTo(page, middles[1]!);
+    await expect(shownCaption(page)).toHaveCount(1);
+    await expect(hint).toBeHidden();
+
+    await rideTo(page, 0);
+    await expect(hint).toBeVisible();
+  });
+
   test('draws the film over the whole screen', async ({ page }) => {
     await page.goto('/');
     await rideTo(page, 0.5);

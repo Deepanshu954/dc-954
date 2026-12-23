@@ -78,9 +78,9 @@ function playHeader(on: HTMLVideoElement, loop: HTMLVideoElement) {
 
   // ---------- power ----------
 
-  /** Everything in the header waits for the same moment. This brings that moment to now. */
+  /** Everything in the header, and the hint below it, waits for the same moment. This brings that moment to now. */
   function powerUp() {
-    for (const animation of header.getAnimations({ subtree: true })) animation.currentTime = POWER_AT;
+    for (const animation of (stage ?? header).getAnimations({ subtree: true })) animation.currentTime = POWER_AT;
   }
 
   let film = '';
