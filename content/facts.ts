@@ -81,6 +81,28 @@ export const benchmarks = {
   ],
 };
 
+// The ride over the board: the parts of TinyScale in the order a redirect meets them. Worked out from the facts above.
+export const ride = {
+  title: 'Follow one redirect',
+  text: 'Someone has just opened a short link on TinyScale, my URL shortener. This is the way it goes.',
+  stops: [
+    { part: 'The gateway', text: 'An nginx gateway splits traffic between two app servers.' },
+    { part: 'The app server', text: "Each client gets 100 redirects a minute, so one user can't overload the system." },
+    { part: 'The cache', text: 'Redirects read Redis first. The click travels through Kafka and is counted in the background.' },
+    { part: 'Sent on', text: 'With 1,000 redirects a second, 95% were answered within 7.3 ms.', note: benchmarks.conditions },
+  ] as { part: string; text: string; note?: string }[],
+};
+
+// Both tests are shown at their own speed: the first as a stream of dots, the second in the drawing.
+export const loadTest = {
+  rate: 1000,
+  replay: 'One dot is one redirect, at the speed of the load test: 1,000 a second.',
+};
+
+export const failureTest = {
+  replay: 'One dot is one redirect, at the speed of the failure test: 300 a second.',
+};
+
 // What a redirect does when a part is stopped. Worked out from the design facts above,
 // for the switches on the TinyScale diagram.
 export const failures = [
@@ -100,6 +122,7 @@ export const sentinel = {
   kind: 'Team project, Smart India Hackathon 2025',
   text: 'Sentinel watches API traffic, predicts load and changes the number of servers before users feel it. I led the team at Smart India Hackathon 2025 and built part of the backend.',
   code: 'https://github.com/Deepanshu954/sentinel',
+  drawing: 'A drawing of how it scales, with made-up traffic',
 
   design: [
     { part: 'Gateway', fact: 'Written in Go' },

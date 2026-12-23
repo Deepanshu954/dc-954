@@ -1,0 +1,22 @@
+/* The film is black where there's no light, and black adds nothing to the picture below. */
+.lights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 1.2s;
+  pointer-events: none;
+}
+
+.lights[data-shown] {
+  opacity: 1;
+}
+
+@media print {
+  .lights {
+    display: none;
+  }
+}

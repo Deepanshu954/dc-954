@@ -1,0 +1,29 @@
+/* A framed print, with the same cut corner as every panel. */
+.tiles {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  clip-path: polygon(32px 0, 100% 0, 100% 100%, 0 100%, 0 32px);
+}
+
+/* The picture is a little taller than its frame. The canvas is cut off in the same way, so both still match. */
+.tiles img,
+.tiles canvas {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  transform: translateY(-50%);
+}
+
+.tiles canvas {
+  display: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .tiles canvas {
+    display: block;
+  }
+}

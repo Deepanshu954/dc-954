@@ -50,8 +50,9 @@
 
 .body {
   fill: #0c1417;
-  stroke: #33464c;
+  stroke: var(--rim, #33464c);
   stroke-width: 1.5;
+  transition: stroke 300ms;
 }
 
 .pins {

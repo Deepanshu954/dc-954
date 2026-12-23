@@ -4,13 +4,16 @@ import { callouts } from '../board/callouts.ts';
 import { Photo } from '../board/Photo.tsx';
 import { boardTall, boardWide } from '../board/pictures.ts';
 import { links, person } from '../content/facts.ts';
+import { BoardFilm } from './BoardFilm.tsx';
 import styles from './Header.module.css';
+import { PauseButton } from './PauseButton.tsx';
 
 export function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.bar}>
         <p className={styles.handle}>{person.handle}</p>
+        <PauseButton />
 
         <ul className={styles.links}>
           <li><a href={links.github}>GitHub</a></li>
@@ -41,14 +44,16 @@ export function Header() {
         </div>
       </div>
 
-      {/* Two pictures of the same view. The lit one spreads over the standby one as the page opens. */}
+      {/* Two pictures of the same view. The lit one spreads over the standby one as the page opens,
+          unless the film of it is there in time. */}
       <div className={styles.board}>
-        <div className={styles.picture}>
+        <div className={styles.picture} data-ride-from>
           <Photo picture={boardWide.standby} tall={boardTall.standby} sizes="100vw" alt="" loading="eager" fetchPriority="high" />
         </div>
         <div className={`${styles.picture} ${styles.lit}`}>
           <Photo picture={boardWide.lit} tall={boardTall.lit} sizes="100vw" alt="" loading="eager" />
         </div>
+        <BoardFilm />
         <Callouts />
       </div>
     </header>
@@ -59,8 +64,8 @@ function Callouts() {
   return (
     <nav className={styles.callouts} aria-label="Sections of this page">
       <ul>
-        {callouts.map(({ text, section, part, label }) => (
-          <li key={section}>
+        {callouts.map(({ text, section, part, label }, i) => (
+          <li key={section} style={{ '--turn': i } as CSSProperties}>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <path d={`M${part.x} ${part.y}L${label.x} ${label.y}`} />
             </svg>

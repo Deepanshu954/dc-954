@@ -1,17 +1,22 @@
 import { Photo } from '../board/Photo.tsx';
 import { tinyscalePicture } from '../board/pictures.ts';
-import { benchmarks, tinyscale } from '../content/facts.ts';
+import { benchmarks, loadTest, tinyscale } from '../content/facts.ts';
 import { HowItWorks } from './HowItWorks.tsx';
+import { Lights } from './Lights.tsx';
 import { LiveStatus } from './LiveStatus.tsx';
+import { Torrent } from './stream/Torrent.tsx';
 import styles from './TinyScale.module.css';
 
 export function TinyScale() {
   return (
     <section id="tinyscale" className={styles.section} aria-labelledby="tinyscale-title">
-      <Photo className={styles.picture} picture={tinyscalePicture} sizes="max(100vw, 750px)" alt="" />
+      <div className={styles.picture} data-picture>
+        <Photo picture={tinyscalePicture} sizes="max(100vw, 750px)" alt="" />
+        <Lights film="lights-tinyscale" />
+      </div>
 
       <div className={styles.content}>
-        <h2 id="tinyscale-title" className={styles.title}>{tinyscale.name}</h2>
+        <h2 id="tinyscale-title" className={styles.title} data-arrive>{tinyscale.name}</h2>
 
         <div className={`row ${styles.about}`}>
           <p className={styles.kind}>{tinyscale.kind}</p>
@@ -27,6 +32,7 @@ export function TinyScale() {
           </div>
         </div>
 
+        <Torrent rate={loadTest.rate} all={benchmarks.results[0]!.requests} text={loadTest.replay} />
         <LoadTests />
         <HowItWorks />
       </div>

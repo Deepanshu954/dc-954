@@ -11,12 +11,76 @@
 
 /* From one side of the screen to the other. */
 .slots {
+  position: relative;
   margin: -20px calc(-1 * var(--edge)) 0;
   mask-image: linear-gradient(#000 78%, transparent);
 }
 
 .slots img {
   width: 100%;
+}
+
+.slots .lit {
+  position: absolute;
+  inset: 0;
+}
+
+/* The light runs over the memory sticks, and every year gets its own when it's there. */
+@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .slots .lit {
+    --reach: 0%;
+
+    mask-image: linear-gradient(90deg, #000 calc(var(--reach) - 12%), transparent var(--reach));
+  }
+
+  .slots[data-here] .lit {
+    --reach: 126%;
+
+    transition: --reach 2.4s cubic-bezier(0.35, 0, 0.5, 1);
+  }
+
+  .years time {
+    color: #5f7276;
+  }
+
+  .years li::before {
+    border-color: var(--trace);
+  }
+
+  .years li[data-here] time {
+    color: var(--silk);
+    animation: strike 0.7s var(--when, 0.1s) both;
+  }
+
+  .years li[data-here]::before {
+    border-color: var(--gold);
+    animation: contact 0.6s var(--when, 0.1s) both;
+  }
+}
+
+/* A lamp that starts: it catches itself once, burns hot, and then calms down. */
+@keyframes strike {
+  0%,
+  22% {
+    color: #5f7276;
+  }
+
+  12%,
+  34% {
+    color: #ffd9b8;
+    text-shadow: 0 0 34px var(--ember);
+  }
+}
+
+@keyframes contact {
+  from {
+    border-color: var(--trace);
+  }
+
+  40% {
+    border-color: #ffd9b8;
+    scale: 1.9;
+  }
 }
 
 /* On small screens the years hang on one gold trace, with a contact at each of them. */
@@ -95,6 +159,9 @@
   }
 
   .years li {
+    /* The light needs this long to reach each of the slots. */
+    --when: calc(0.35s + var(--turn) * 0.36s);
+
     padding: 0 24px 0 0;
     border: 0;
   }

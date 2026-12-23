@@ -78,40 +78,52 @@
   --reach: 126%;
 }
 
-/* Two rings leave the tip once the message is on its way. */
-.view i,
-.view i::after {
+/* Every letter of a message gives the tip a little power. ContactForm.tsx lets it flash. */
+.view b {
   position: absolute;
   top: 7.7%;
   left: 82.8%;
-  width: 24px;
-  height: 24px;
-  margin: -12px;
-  border: 2px solid var(--ember);
-  border-radius: 50%;
+  width: 180px;
+  height: 180px;
+  margin: -90px;
+  background: radial-gradient(circle, #ffe3c9 0 3%, rgb(255 122 51 / 0.85) 8%, rgb(241 102 33 / 0.3) 26%, transparent 62%);
   opacity: 0;
 }
 
-.view i::after {
-  top: 50%;
-  left: 50%;
-  content: '';
+/* The message is on its way: the tip stays hot, and rings of light cross the whole screen. */
+.section:has([data-status='opened']) .view b {
+  opacity: 0.9;
+  transition: opacity 300ms;
 }
 
-.section:has([data-status='opened']) .view i,
-.section:has([data-status='opened']) .view i::after {
-  animation: transmit 1.6s cubic-bezier(0.2, 0.6, 0.3, 1);
+.view i {
+  position: absolute;
+  top: 7.7%;
+  left: 82.8%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax;
+  border: 7px solid #ff8a4a;
+  border-radius: 50%;
+  box-shadow:
+    0 0 44px 4px rgb(241 102 33 / 0.55),
+    inset 0 0 44px 4px rgb(241 102 33 / 0.55);
+  opacity: 0;
+}
+
+.section:has([data-status='opened']) .view i {
+  animation: transmit 2.6s calc(var(--turn) * 0.34s) cubic-bezier(0.15, 0.5, 0.4, 1);
 }
 
 @keyframes transmit {
   from {
     opacity: 1;
-    transform: scale(0.4);
+    transform: scale(0);
   }
 
   to {
     opacity: 0;
-    transform: scale(7);
+    transform: scale(1);
   }
 }
 

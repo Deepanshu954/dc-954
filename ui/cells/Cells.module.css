@@ -1,0 +1,39 @@
+.cells {
+  position: relative;
+}
+
+.cells img {
+  width: 100%;
+}
+
+.lit,
+.cells canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cells canvas {
+  display: none;
+}
+
+/* Where things may move, the lit picture shows only through the canvas, cell by cell. */
+@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .lit {
+    opacity: 0;
+  }
+
+  .cells canvas {
+    display: block;
+  }
+
+  /* While movement is paused, all of them are simply on. */
+  :global([data-paused]) .lit {
+    opacity: 1;
+  }
+
+  :global([data-paused]) .cells canvas {
+    visibility: hidden;
+  }
+}

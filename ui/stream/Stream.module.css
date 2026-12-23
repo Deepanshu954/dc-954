@@ -1,0 +1,12 @@
+/* Lies exactly on whichever drawing is showing. */
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+:global([data-paused]) .layer {
+  visibility: hidden;
+}

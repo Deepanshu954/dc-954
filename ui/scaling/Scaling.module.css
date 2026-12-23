@@ -1,0 +1,89 @@
+/* It only exists where things may move. Everything it shows is also in the words of the section. */
+.scaling {
+  display: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .scaling {
+    display: grid;
+    gap: 14px;
+    padding: 0 var(--edge);
+  }
+}
+
+.scaling canvas {
+  display: block;
+  width: 100%;
+  height: clamp(170px, 17vw, 280px);
+  border-bottom: 1px solid var(--trace);
+}
+
+.scaling ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 32px;
+  font-size: var(--label);
+}
+
+.scaling li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.scaling li::before {
+  content: '';
+  flex: none;
+  width: 28px;
+  border-top: 5px solid var(--ember);
+}
+
+.scaling li:nth-child(2)::before {
+  border-top: 5px dotted var(--ice);
+}
+
+.scaling li:nth-child(3)::before {
+  border-top: 3px solid var(--gold);
+}
+
+.scaling li:last-child {
+  color: var(--muted);
+}
+
+.scaling li:last-child::before {
+  display: none;
+}
+
+.copies {
+  display: flex;
+  gap: 5px;
+}
+
+/* A copy that starts flashes once, and then keeps its light. */
+.copies i {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--trace);
+  transition: background 500ms, box-shadow 500ms;
+}
+
+.copies i[data-on] {
+  border-color: var(--gold);
+  background: var(--gold);
+  box-shadow: 0 0 12px rgb(214 154 48 / 0.6);
+  animation: start 500ms;
+}
+
+@keyframes start {
+  from {
+    background: #fff;
+    box-shadow: 0 0 26px #fff;
+  }
+}
+
+@media (min-width: 1000px) {
+  .scaling li:last-child {
+    margin-left: auto;
+  }
+}
