@@ -27,9 +27,35 @@
   /* On a narrow phone the links take a line of their own. */
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 0 12px;
   padding: 16px var(--edge) 0;
+}
+
+/* It's only there where things move. */
+.pause {
+  display: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .pause {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    color: var(--muted);
+    background: none;
+    cursor: pointer;
+  }
+
+  .pause:hover {
+    color: var(--gold);
+  }
+
+  .pause svg {
+    width: 16px;
+  }
 }
 
 .handle {
@@ -49,6 +75,12 @@
   display: flex;
   align-items: center;
   min-height: 44px;
+}
+
+@media (min-width: 560px) {
+  .links {
+    margin-left: auto;
+  }
 }
 
 /* The name always fills the line, so its size comes from the width of the line. */
@@ -347,6 +379,7 @@
     color: inherit;
     background: none;
     font-size: 27pt;
+    animation: none;
   }
 
   .bar,

@@ -24,6 +24,51 @@
   color: var(--muted);
 }
 
+/* A trace grows along the top of the row, and then the name on it gets power. */
+@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .tools div {
+    position: relative;
+    border-color: transparent;
+  }
+
+  .tools div::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, var(--trace) 60%, var(--ember) 80%, #ffd9b8) 0 0 / 250% 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .tools div[data-here]::before {
+    transform: none;
+    animation: draw 1s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .tools dt {
+    width: fit-content;
+    color: #5f7276;
+    transition: color 500ms 350ms;
+  }
+
+  .tools div[data-here] dt {
+    color: var(--silk);
+  }
+}
+
+@keyframes draw {
+  from {
+    background-position: 100% 0;
+    transform: scaleX(0);
+  }
+
+  70% {
+    background-position: 100% 0;
+    transform: none;
+  }
+}
+
 @media (min-width: 760px) {
   .tools div {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 import styles from './Header.module.css';
-import { filmEnding, isNarrow, wantsLessData, wantsStillness } from './motion.ts';
+import { filmEnding, isNarrow, isPaused, onPause, wantsLessData, wantsStillness } from './motion.ts';
 
 /** The header lights up by itself after this time, in milliseconds: `--power-at` in Header.module.css.
     If the film is there sooner, everything starts with the film. */
@@ -39,6 +39,9 @@ function playHeader(on: HTMLVideoElement, loop: HTMLVideoElement) {
   on.muted = true;
   loop.muted = true;
 
+  /** The header's own clock, in milliseconds since it appeared. Everything in it waits for the same moment. */
+  const clock = () => Number(header.querySelector('h1')!.getAnimations()[0]?.currentTime ?? 0);
+
   const address = (name: string) => `/films/header-${name}-${isNarrow() ? 'tall' : 'wide'}.${filmEnding(on)}`;
 
   // ---------- traffic ----------
@@ -48,7 +51,7 @@ function playHeader(on: HTMLVideoElement, loop: HTMLVideoElement) {
 
   function updateTraffic() {
     const isCovered = stage?.hasAttribute('data-riding') ?? false;
-    if (isLit && isInView && !isCovered) loop.play().catch(() => {});
+    if (isLit && isInView && !isCovered && !isPaused()) loop.play().catch(() => {});
     else loop.pause();
   }
 
@@ -69,6 +72,7 @@ function playHeader(on: HTMLVideoElement, loop: HTMLVideoElement) {
   });
   view.observe(loop);
 
+  const forget = onPause(updateTraffic);
   const riding = new MutationObserver(updateTraffic);
   if (stage) riding.observe(stage, { attributeFilter: ['data-riding'] });
 
@@ -88,7 +92,7 @@ function playHeader(on: HTMLVideoElement, loop: HTMLVideoElement) {
     film = URL.createObjectURL(await reply.blob());
 
     // Too late: the still picture is lighting up already. Or the visitor has scrolled on.
-    if (signal.aborted || performance.now() > POWER_AT || scrollY > innerHeight / 2) return;
+    if (signal.aborted || clock() > POWER_AT || scrollY > innerHeight / 2) return;
 
     on.src = film;
     await on.play();
@@ -98,7 +102,7 @@ function playHeader(on: HTMLVideoElement, loop: HTMLVideoElement) {
     loop.preload = 'auto';
   }
 
-  const byItself = setTimeout(startTraffic, Math.max(0, POWER_AT + POWER_ON - performance.now()));
+  const byItself = setTimeout(startTraffic, Math.max(0, POWER_AT + POWER_ON - clock()));
   on.addEventListener('ended', startTraffic, { signal });
   loop.src = address('loop');
   // Without the film, the still picture lights up by itself.
@@ -109,6 +113,7 @@ function playHeader(on: HTMLVideoElement, loop: HTMLVideoElement) {
     listening.abort();
     URL.revokeObjectURL(film);
     view.disconnect();
+    forget();
     riding.disconnect();
   };
 }

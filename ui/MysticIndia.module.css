@@ -16,14 +16,6 @@
   line-height: 1.35;
 }
 
-/* A framed print, with the same cut corner as every panel. */
-.picture {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  clip-path: polygon(32px 0, 100% 0, 100% 100%, 0 100%, 0 32px);
-}
-
 @media (min-width: 760px) {
   .section {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

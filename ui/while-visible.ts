@@ -1,7 +1,10 @@
+import { isPaused, onPause } from './motion.ts';
+
 /** Calls `draw` for every frame while the element is on screen, with the seconds since the last one.
     A pause doesn't count, so everything goes on where it stopped. Once `draw` returns false, it's over. */
 export function whileVisible(element: Element, draw: (step: number) => unknown) {
   let [tick, before] = [0, 0];
+  let isInView = false;
 
   function next(now: number) {
     const step = Math.min(0.05, (now - before) / 1000);
@@ -10,16 +13,26 @@ export function whileVisible(element: Element, draw: (step: number) => unknown) 
     tick = requestAnimationFrame(next);
   }
 
-  const view = new IntersectionObserver(([entry]) => {
+  function run() {
     cancelAnimationFrame(tick);
-    if (!entry!.isIntersecting) return;
+    if (!isInView) return;
+    // While everything is paused, one still frame is enough.
+    if (isPaused()) return void draw(0);
+
     before = performance.now();
     tick = requestAnimationFrame(next);
+  }
+
+  const view = new IntersectionObserver(([entry]) => {
+    isInView = entry!.isIntersecting;
+    run();
   });
+  const forget = onPause(run);
 
   function stop() {
     cancelAnimationFrame(tick);
     view.disconnect();
+    forget();
   }
 
   view.observe(element);

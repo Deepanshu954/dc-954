@@ -6,7 +6,21 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { inflateSync } from 'node:zlib';
 
-import { benchmarks, certificates, education, links, mysticIndia, person, problemSolving, sentinel, site, tinyscale } from '../content/facts.ts';
+import {
+  benchmarks,
+  certificates,
+  education,
+  failureTest,
+  links,
+  loadTest,
+  mysticIndia,
+  person,
+  problemSolving,
+  ride,
+  sentinel,
+  site,
+  tinyscale,
+} from '../content/facts.ts';
 
 const root = join(import.meta.dirname, '..');
 const spec = readFileSync(join(root, 'SPEC.md'), 'utf8');
@@ -49,6 +63,14 @@ test('a benchmark is never shown without its conditions', () => {
   for (const result of benchmarks.results) {
     assert.ok(result.load.length > 0);
     assert.ok(spec.includes(`${result.failed} of ${result.requests.toLocaleString('en-US')} failed`));
+  }
+});
+
+test('the ride and the moving drawings use no number that is not a fact already', () => {
+  const known = JSON.stringify([tinyscale, benchmarks]);
+
+  for (const words of [JSON.stringify(ride), loadTest.replay, failureTest.replay]) {
+    for (const number of words.match(/\d[\d,.]*\d|\d/g) ?? []) assert.ok(known.includes(number), `${number} in "${words.slice(0, 60)}" is not a fact about TinyScale`);
   }
 });
 

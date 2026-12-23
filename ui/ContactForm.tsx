@@ -3,6 +3,7 @@
 import { type FormEvent, type MouseEvent, type ReactNode, useRef, useState } from 'react';
 
 import styles from './ContactForm.module.css';
+import { wantsStillness } from './motion.ts';
 import { type Field, type Problems, writeEmail } from './write-email.ts';
 
 export function ContactForm({ email }: { email: string }) {
@@ -32,13 +33,19 @@ export function ContactForm({ email }: { email: string }) {
     if (first instanceof HTMLElement) first.focus();
   }
 
+  /** Every letter lights up the tip of the antenna. */
+  function charge() {
+    if (wantsStillness()) return;
+    document.querySelector('[data-antenna]')!.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.5 }], { duration: 520, easing: 'ease-out' });
+  }
+
   function pressEnter(event: FormEvent) {
     event.preventDefault();
     mailApp.current?.click();
   }
 
   return (
-    <form className={styles.form} onSubmit={pressEnter} data-status={openedIn && 'opened'}>
+    <form className={styles.form} onSubmit={pressEnter} onInput={charge} data-status={openedIn && 'opened'}>
       <FormField name="name" label="Your name" problem={problems.name}>
         {(field) => <input {...field} type="text" autoComplete="name" maxLength={100} />}
       </FormField>

@@ -21,3 +21,19 @@ export const pageLoaded = () =>
 
 /** The film format this browser plays: the small modern one, or the one that every browser knows. */
 export const filmEnding = (video: HTMLVideoElement) => (video.canPlayType('video/webm; codecs="av01.0.08M.08"') ? 'webm' : 'mp4');
+
+// One button in the header pauses everything that moves by itself. What follows the visitor's own hand keeps working.
+const PAUSE = 'movement-paused';
+
+export const isPaused = () => document.documentElement.hasAttribute('data-paused');
+
+export function pauseMovement(paused: boolean) {
+  document.documentElement.toggleAttribute('data-paused', paused);
+  dispatchEvent(new Event(PAUSE));
+}
+
+/** Tells you when movement is paused, and when it starts again. Gives back a function that ends this. */
+export function onPause(listener: () => void) {
+  addEventListener(PAUSE, listener);
+  return () => removeEventListener(PAUSE, listener);
+}

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 import { drawings, type Scenario } from '../../board/diagram.ts';
-import { wantsStillness } from '../motion.ts';
+import { isPaused, onPause, wantsStillness } from '../motion.ts';
 import { playStream } from './play.ts';
 import styles from './Stream.module.css';
 
@@ -34,13 +34,18 @@ export function Stream() {
 
     const follow = () => change?.(chosen());
 
-    figure.dataset.stream = 'on';
+    // While movement is paused, the drawing shows the way with a still line, as it does without JavaScript.
+    const showStream = () => (figure.dataset.stream = isPaused() ? '' : 'on');
+    const forget = onPause(showStream);
+
+    showStream();
     start();
     figure.addEventListener('change', follow);
     isWide.addEventListener('change', start);
 
     return () => {
       stop?.();
+      forget();
       figure.dataset.stream = '';
       figure.removeEventListener('change', follow);
       isWide.removeEventListener('change', start);

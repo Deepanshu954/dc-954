@@ -1,15 +1,18 @@
+import type { CSSProperties } from 'react';
+
 import { Photo } from '../board/Photo.tsx';
 import { skyline } from '../board/pictures.ts';
 import { links, person } from '../content/facts.ts';
 import { ContactForm } from './ContactForm.tsx';
 import { CopyEmail } from './CopyEmail.tsx';
+import { Lights } from './Lights.tsx';
 import styles from './Contact.module.css';
 
 export function Contact() {
   return (
     <section id="contact" className={styles.section} aria-labelledby="contact-title">
       <div className={styles.side}>
-        <h2 id="contact-title">Send a message</h2>
+        <h2 id="contact-title" data-arrive>Send a message</h2>
 
         <ul className={styles.ways}>
           <li>
@@ -28,12 +31,14 @@ export function Contact() {
       </div>
 
       {/* The end of the page: the antenna, with the board on standby behind it. When a message leaves for the
-          visitor's mail app, two rings leave the antenna and the light spreads over the board. */}
+          visitor's mail app, rings of light leave the antenna and the board comes on. */}
       <div className={styles.scene}>
         <div className={styles.view}>
           <Photo picture={skyline.standby} sizes="max(100vw, 640px)" alt="" />
           <Photo className={styles.lit} picture={skyline.lit} sizes="max(100vw, 640px)" alt="" />
-          <i />
+          <Lights film="lights-skyline" />
+          <b data-antenna />
+          {[0, 1, 2, 3].map((turn) => <i key={turn} style={{ '--turn': turn } as CSSProperties} />)}
         </div>
       </div>
     </section>

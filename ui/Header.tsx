@@ -6,12 +6,14 @@ import { boardTall, boardWide } from '../board/pictures.ts';
 import { links, person } from '../content/facts.ts';
 import { BoardFilm } from './BoardFilm.tsx';
 import styles from './Header.module.css';
+import { PauseButton } from './PauseButton.tsx';
 
 export function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.bar}>
         <p className={styles.handle}>{person.handle}</p>
+        <PauseButton />
 
         <ul className={styles.links}>
           <li><a href={links.github}>GitHub</a></li>

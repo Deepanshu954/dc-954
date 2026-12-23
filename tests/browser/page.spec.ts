@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { failures, person, site, timeline, tinyscale } from '../../content/facts.ts';
+import { failures, person, ride, site, timeline, tinyscale } from '../../content/facts.ts';
 
 // TinyScale's own server is never called from a test. This answers in its place.
 test.beforeEach(async ({ context }) => {
@@ -104,6 +104,12 @@ test('it prints on one A4 page, with the pictures left out', async ({ page }) =>
   await expect(page.locator('img').first()).toBeHidden();
 });
 
+test('on paper, the name is set wide even when somebody prints at once', async ({ page }) => {
+  await page.emulateMedia({ media: 'print' });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-stretch', '125%');
+});
+
 test('on paper, a label is smaller than the fact it belongs to', async ({ page }) => {
   await page.goto('/');
   await page.emulateMedia({ media: 'print' });
@@ -114,15 +120,20 @@ test('on paper, a label is smaller than the fact it belongs to', async ({ page }
   expect(await sizeOf('Requests')).toBeLessThan(await sizeOf('60,001'));
 });
 
-test('switching a part off changes the route and says what happens', async ({ page }) => {
+test('switching a part off puts it out and says what happens', async ({ page }) => {
   await page.goto('/');
 
   for (const { id, label, text } of failures) {
     await page.getByRole('radio', { name: label, exact: true }).check();
 
     await expect(page.getByText(text)).toBeVisible();
-    await expect(page.locator(`svg [data-when="${id}"]:visible`).first()).toBeVisible();
     for (const other of failures) if (other.id !== id) await expect(page.getByText(other.text)).toBeHidden();
+
+    // What is stopped goes dark, and everything else stays on.
+    for (const part of await page.locator('[data-stream] svg:visible [data-stops]').all()) {
+      const isStopped = (await part.getAttribute('data-stops')) === id;
+      await expect(part).toHaveCSS('opacity', isStopped ? '0.28' : '1');
+    }
   }
 });
 
@@ -137,6 +148,8 @@ test.describe('without JavaScript', () => {
 
     await page.getByRole('radio', { name: 'Redis' }).check();
     await expect(page.getByText(failures[1].text)).toBeVisible();
+    await expect(page.locator('svg [data-when="redis"]:visible').first()).toBeVisible();
+    for (const { text } of ride.stops) await expect(page.getByText(text).first()).toBeVisible();
 
     await expect(page.getByRole('link', { name: 'Open in your mail app' })).toBeHidden();
     await expect(page.getByText('The form needs JavaScript')).toBeVisible();
@@ -170,7 +183,7 @@ test('a keyboard reaches every link and control in reading order, with a ring ar
       if (!element || element === document.body) return null;
 
       const ringed = element.closest('label') ?? element;
-      const label = (element as HTMLInputElement).labels?.[0]?.textContent;
+      const label = element.getAttribute('aria-label') ?? (element as HTMLInputElement).labels?.[0]?.textContent;
       return {
         name: label ?? element.textContent ?? '',
         top: element.getBoundingClientRect().top + scrollY,
@@ -190,7 +203,7 @@ test('a keyboard reaches every link and control in reading order, with a ring ar
     }
   }
 
-  expect(names.slice(0, 5)).toEqual(['GitHub', 'LinkedIn', 'LeetCode', 'Résumé', 'Send a message']);
+  expect(names.slice(0, 6)).toEqual(['Pause all movement', 'GitHub', 'LinkedIn', 'LeetCode', 'Résumé', 'Send a message']);
   expect(names).toContain('Nothing');
   expect(names).toContain('Open in your mail app');
 });

@@ -4,10 +4,17 @@
 }
 
 .picture {
+  position: relative;
+  aspect-ratio: 2240 / 960;
   width: 100%;
   min-height: 320px;
-  object-fit: cover;
   mask-image: linear-gradient(transparent, #000 14%, #000 66%, transparent 97%);
+}
+
+.picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .content {

@@ -18,7 +18,7 @@ export function Footer() {
           Designed by me, built with AI coding tools. <a href={site.code}>Read this site&apos;s code</a>
         </p>
         <p>
-          The board pictures contain parts from the <a href={pictureCredit.library}>KiCad libraries</a>, changed, and are shared under{' '}
+          The board pictures and films contain parts from the <a href={pictureCredit.library}>KiCad libraries</a>, changed, and are shared under{' '}
           <a href={pictureCredit.licence}>CC BY-SA 4.0</a>.
         </p>
         <p>Last updated {updated}</p>
