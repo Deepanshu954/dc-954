@@ -95,6 +95,10 @@
     pointer-events: none;
   }
 
+  [data-riding] .cue {
+    visibility: hidden;
+  }
+
   /* The way into the ride: a short piece of road, with one light that keeps running down. */
   .cue {
     position: absolute;
@@ -127,9 +131,10 @@
     animation-play-state: paused;
   }
 
+  /* Not with opacity, because that's what lets it leave again. */
   @keyframes arrive {
     from {
-      opacity: 0;
+      filter: opacity(0);
     }
   }
 
